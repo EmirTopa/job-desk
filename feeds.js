@@ -1,0 +1,309 @@
+// Public feeds only. Never include profile or CV data in requests.
+import { boardURL } from './watch.js'
+const hour = 3600000
+const strings = (value) =>
+  Array.isArray(value) ? value.filter((x) => typeof x === 'string') : []
+function plain(v, limit = 12000) {
+  const codes = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' }
+  return String(v ?? '')
+    .slice(0, limit * 4)
+    .replace(/<[^>]*>/g, ' ')
+    .replace(
+      /&(#\d{1,6}|amp|lt|gt|quot|apos|nbsp);/g,
+      (_, s) => codes[s] || String.fromCodePoint(Number(s.slice(1))),
+    )
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, limit)
+}
+function link(url, domain) {
+  try {
+    const parsed = new URL(url)
+    return parsed.protocol === 'https:' &&
+      !parsed.username &&
+      !parsed.password &&
+      (parsed.hostname === domain || parsed.hostname === 'www.' + domain)
+      ? url
+      : ''
+  } catch {
+    return ''
+  }
+}
+function payInfo(row) {
+  const periods = {
+    annual: 'year',
+    hourly: 'hour',
+    weekly: 'week',
+    fortnightly: 'fortnight',
+    monthly: 'month',
+  }
+  const period = periods[row.salaryPeriod || 'annual']
+  const code = row.currency
+  const low = Number(row.minSalary) || 0,
+    high = Number(row.maxSalary) || 0
+  if (
+    !period ||
+    !/^[A-Z]{3}$/.test(code) ||
+    (!low && !high) ||
+    low < 0 ||
+    high < 0 ||
+    (low && high && low > high)
+  )
+    return {}
+  const pay =
+    (low ? (high ? '' : 'From ') : 'Up to ') +
+    code +
+    ' ' +
+    (low || high) +
+    (low && high && low !== high ? '–' + high : '') +
+    '/' +
+    period
+  return { pay, comp: { low, high, code, period } }
+}
+export function normalize(row, source, now = Date.now()) {
+  const remote = source === 'Himalayas'
+  const url = remote
+    ? link(row.applicationLink, 'himalayas.app')
+    : link(row.url, 'arbeitnow.com')
+  const title = plain(row.title, 220),
+    company = plain(remote ? row.companyName : row.company_name, 120)
+  const expires = Number(row.expiryDate) * 1000 || 0
+  const published = Number(remote ? row.pubDate : row.created_at) * 1000
+  if (
+    !url ||
+    !company ||
+    !title ||
+    !Number.isFinite(published) ||
+    published <= 0 ||
+    published > now + 86400000 ||
+    (expires && expires <= now)
+  )
+    return
+  const regions = strings(row.locationRestrictions)
+  const place = remote
+    ? regions.join(', ') || 'Worldwide'
+    : plain(row.location, 200)
+  const types = remote ? [row.employmentType] : strings(row.job_types)
+  const kind = types
+    .map(
+      (t) =>
+        ({
+          'Full Time': 'Full-time',
+          'Part Time': 'Part-time',
+          Contractor: 'Contract',
+          Intern: 'Internship',
+        })[t] || t,
+    )
+    .join(', ')
+  const tags = strings(remote ? row.categories : row.tags)
+    .slice(0, 10)
+    .join(', ')
+  const mode =
+    remote || row.remote
+      ? 'Remote'
+      : /\bhybrid\b/i.test(title + ' ' + kind)
+        ? 'Hybrid'
+        : ''
+  const zones = Array.isArray(row.timezoneRestrictions)
+    ? row.timezoneRestrictions.filter(Number.isFinite)
+    : []
+  return {
+    source,
+    url,
+    r: title,
+    c: company,
+    published,
+    expires,
+    place,
+    mode,
+    kind,
+    tags,
+    zones: zones.length < 24 ? zones : [],
+    levels: strings(row.seniority),
+    description: plain(row.description || row.excerpt),
+    ...payInfo(row),
+  }
+}
+export function companyJob(row, board, now = Date.now()) {
+  const gh = board.provider === 'Greenhouse',
+    lever = board.provider === 'Lever'
+  if (row.isListed === false) return
+  const url = gh
+    ? link(row.absolute_url, 'boards.greenhouse.io') ||
+      link(row.absolute_url, 'job-boards.greenhouse.io') ||
+      (/^\d+$/.test(String(row.id))
+        ? 'https://job-boards.greenhouse.io/' + board.slug + '/jobs/' + row.id
+        : '')
+    : lever
+      ? link(row.hostedUrl, 'jobs.lever.co')
+      : link(row.jobUrl, 'jobs.ashbyhq.com')
+  const r = plain(lever ? row.text : row.title, 220)
+  const expires = Date.parse(row.application_deadline) || 0
+  const published =
+    (lever
+      ? Number(row.createdAt)
+      : Date.parse(gh ? row.first_published : row.publishedAt)) || 0
+  if (!url || !r || (expires && expires <= now) || published > now + 86400000)
+    return
+  const place = plain(
+    gh ? row.location?.name : lever ? row.categories?.location : row.location,
+    200,
+  )
+  const setup = row.workplaceType || place
+  const mode = /\bhybrid\b/i.test(setup)
+    ? 'Hybrid'
+    : row.isRemote || /\bremote\b/i.test(setup)
+      ? 'Remote'
+      : /on.?site/i.test(setup)
+        ? 'On-site'
+        : ''
+  const text = gh
+    ? String(row.content || '')
+        .replaceAll('&lt;', '<')
+        .replaceAll('&gt;', '>')
+    : lever
+      ? [
+          row.descriptionPlain,
+          ...(Array.isArray(row.lists) ? row.lists.map((x) => x?.content) : []),
+          row.additionalPlain,
+        ].join(' ')
+      : row.descriptionPlain || row.descriptionHtml
+  const pay = row.salaryRange
+  return {
+    source: board.provider,
+    c: board.company,
+    r,
+    url,
+    place,
+    mode,
+    published,
+    expires,
+    description: plain(text),
+    kind: plain(row.categories?.commitment || row.employmentType, 80)
+      .replace('FullTime', 'Full-time')
+      .replace('PartTime', 'Part-time'),
+    tags: plain(row.department || row.categories?.team, 120),
+    zones: [],
+    levels: [],
+    ...(pay
+      ? payInfo({
+          currency: pay.currency,
+          minSalary: pay.min,
+          maxSalary: pay.max,
+          salaryPeriod: pay.interval,
+        })
+      : {}),
+  }
+}
+async function get(url, signal) {
+  const response = await fetch(url, {
+    signal,
+    redirect: 'error',
+    headers: { Accept: 'application/json' },
+  })
+  if (!response.ok) throw Error('Feed unavailable')
+  const chunks = []
+  let bytes = 0
+  for await (const chunk of response.body) {
+    bytes += chunk.length
+    if (bytes > 16 * 1024 * 1024) throw Error('Feed too large')
+    chunks.push(chunk)
+  }
+  return JSON.parse(Buffer.concat(chunks).toString())
+}
+export function discovery(request = get) {
+  const cache = new Map(),
+    pending = new Map()
+  async function collect(source, q, board) {
+    const rows = [],
+      signal = AbortSignal.timeout(12000)
+    if (board) {
+      const data = await request(boardURL(board), signal)
+      const items = source === 'Lever' ? data : data.jobs
+      if (!Array.isArray(items)) throw Error('Invalid board')
+      for (const item of items) {
+        if (!item) continue
+        const j = companyJob(item, board)
+        if (j) rows.push(j)
+      }
+      return { rows, partial: rows.length !== items.length }
+    }
+    let url = 'https://www.arbeitnow.com/api/job-board-api'
+    if (source === 'Himalayas')
+      url = q
+        ? 'https://himalayas.app/jobs/api/search?q=' + encodeURIComponent(q)
+        : 'https://himalayas.app/jobs/api?limit=20'
+    for (let i = 0; i < 3; i++) {
+      try {
+        const data = await request(url, signal)
+        const items = source === 'Himalayas' ? data.jobs : data.data
+        if (!Array.isArray(items)) throw Error('Invalid feed')
+        for (const item of items) {
+          if (!item || typeof item !== 'object') continue
+          const job = normalize(item, source)
+          if (job) rows.push(job)
+        }
+        if (source === 'Arbeitnow' && data.links?.next && items.length) {
+          url = 'https://www.arbeitnow.com/api/job-board-api?page=' + (i + 2)
+          continue
+        }
+        if (q || source !== 'Himalayas' || !data.nextCursor || !items.length)
+          break
+        url =
+          'https://himalayas.app/jobs/api?limit=20&cursor=' +
+          encodeURIComponent(data.nextCursor)
+      } catch (e) {
+        if (!rows.length) throw e
+        return { rows, partial: true }
+      }
+    }
+    return { rows }
+  }
+  async function load(source, q, board) {
+    const key = JSON.stringify([source, q, board]),
+      previous = cache.get(key)
+    if (previous && Date.now() - previous.time < hour) return previous
+    if (pending.has(key)) return pending.get(key)
+    const task = collect(source, q, board)
+      .then((data) => {
+        const entry = { ...data, source, time: Date.now() }
+        if (cache.size >= 12) cache.delete(cache.keys().next().value)
+        cache.set(key, entry)
+        return entry
+      })
+      .catch(() =>
+        previous && Date.now() - previous.time < 24 * hour
+          ? { ...previous, stale: true }
+          : { source, failed: true, rows: [] },
+      )
+      .finally(() => pending.delete(key))
+    pending.set(key, task)
+    return task
+  }
+  return async (q = '', boards = []) => {
+    const feeds = await Promise.all(
+      (q ? ['Himalayas'] : ['Himalayas', 'Arbeitnow']).map((source) =>
+        load(source, q),
+      ),
+    )
+    if (!q)
+      feeds.push(
+        ...(await Promise.all(
+          boards.map(async (board) => ({
+            ...(await load(board.provider, '', board)),
+            company: board.company,
+          })),
+        )),
+      )
+    const jobs = feeds
+      .flatMap((f) => f.rows)
+      .filter((j) => !j.expires || j.expires > Date.now())
+    return {
+      jobs,
+      sources: feeds.map(({ rows, ...info }) => ({
+        ...info,
+        count: rows.length,
+      })),
+    }
+  }
+}

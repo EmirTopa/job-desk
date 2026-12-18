@@ -1,0 +1,156 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { discovery, normalize } from '../feeds.js'
+import { assess, listingKey } from '../web/match.js'
+const row = {
+  title: 'Senior front-end developer',
+  companyName: 'Example Studio',
+  pubDate: 1760000000,
+  applicationLink: 'https://himalayas.app/jobs/example?utm_source=api',
+  description: '<b>React</b> &amp; TypeScript',
+  locationRestrictions: ['Canada'],
+  employmentType: 'Full Time',
+  currency: 'USD',
+  minSalary: 80000,
+  maxSalary: 120000,
+}
+const job = normalize(row, 'Himalayas')
+const profile = {
+  roles: 'Frontend Engineer',
+  skills: 'React,TypeScript',
+  seniority: 'Senior',
+  work: ['Remote'],
+  contracts: ['Full-time'],
+  regions: 'Canada',
+  minimum: '60000',
+  currency: 'EUR',
+  period: 'year',
+  basis: 'Gross',
+}
+test('ranking explains fit, exclusions, unknown pay and region', () => {
+  const rates = { USD: 1.1, EUR: 1 }
+  assert.equal(assess(job, profile, rates).score, 100)
+  const other = assess(
+    { ...job, r: 'Sales Manager', place: 'Japan', description: '', comp: null },
+    profile,
+    rates,
+  )
+  assert.ok(other.score < 60)
+  assert.ok(other.checks.includes('Pay unknown'))
+  assert.ok(other.checks.includes('Check location'))
+  assert.ok(
+    assess(job, { ...profile, basis: 'Net' }, rates).checks.includes(
+      'Check pay basis',
+    ),
+  )
+  assert.deepEqual(
+    assess(job, { avoid: 'Example Studio, games' }, rates).exclusions,
+    ['Example Studio'],
+  )
+  assert.equal(assess(job, {}, rates).score, null)
+  assert.equal(
+    assess(
+      { ...job, r: 'Product Manager' },
+      { roles: 'Product Designer' },
+      rates,
+    ).score,
+    0,
+  )
+  assert.ok(
+    assess(
+      job,
+      { ...profile, minimum: '12500', period: 'month' },
+      rates,
+    ).miss.includes('Below pay target'),
+  )
+})
+test('invalid links and expired rows are dropped, tracking query variants share a key', () => {
+  assert.equal(
+    normalize({ ...row, expiryDate: 1720000000 }, 'Himalayas'),
+    undefined,
+  )
+  assert.equal(
+    normalize(
+      { ...row, applicationLink: 'https://himalayas.app.example.org' },
+      'Himalayas',
+    ),
+    undefined,
+  )
+  assert.equal(
+    listingKey(job.url),
+    listingKey('https://himalayas.app/jobs/example/'),
+  )
+  assert.equal(job.description, 'React & TypeScript')
+})
+test('source failures are isolated, queries encoded and feed requests cached', async () => {
+  const calls = []
+  const load = discovery(async (url) => {
+    calls.push(url)
+    if (url.includes('arbeitnow')) throw Error('offline')
+    return { jobs: [row] }
+  })
+  const first = await load()
+  assert.equal(first.jobs.length, 1)
+  assert.ok(first.sources[1].failed)
+  await load()
+  assert.equal(calls.filter((x) => x.includes('himalayas')).length, 1)
+  await load('C++ & SQL')
+  assert.equal(
+    calls.at(-1),
+    'https://himalayas.app/jobs/api/search?q=C%2B%2B%20%26%20SQL',
+  )
+})
+
+test('employer boards use fixed hosts, isolate failures, omit unlisted roles and never receive keywords', async () => {
+  const urls = []
+  const load = discovery(async (url) => {
+    urls.push(url)
+    if (url.includes('boards-api.'))
+      return {
+        jobs: [
+          {
+            id: 123,
+            title: 'Developer',
+            content: '&lt;p&gt;Design&lt;/p&gt;',
+            location: { name: 'Remote' },
+          },
+        ],
+      }
+    if (url.includes('api.ashbyhq'))
+      return {
+        jobs: [
+          {
+            title: 'A',
+            jobUrl: 'https://jobs.ashbyhq.com/demo/1',
+            isListed: false,
+          },
+          { title: 'B', jobUrl: 'https://invalid.example/2' },
+        ],
+      }
+    if (url.includes('api.lever.co'))
+      return [
+        {
+          text: 'Lead',
+          hostedUrl: 'https://jobs.lever.co/demo/3',
+          categories: { location: 'London' },
+        },
+      ]
+    if (url.includes('arbeitnow'))
+      return { data: [{}], links: { next: 'https://invalid.example/redirect' } }
+    return { jobs: [] }
+  })
+  const boards = ['Greenhouse', 'Ashby', 'Lever', 'Unknown'].map(
+    (provider) => ({ company: 'Demo', slug: 'demo', provider }),
+  )
+  const feed = await load('', boards)
+  assert.equal(feed.jobs.length, 2)
+  assert.equal(feed.jobs[0].description, 'Design')
+  assert.equal(feed.jobs[1].place, 'London')
+  assert.equal(feed.sources.at(-1).failed, true)
+  assert.equal(urls.filter((u) => u.includes('arbeitnow')).length, 3)
+  assert.ok(!urls.some((u) => u.includes('invalid.example')))
+  urls.length = 0
+  await load('design', boards)
+  assert.equal(urls.length, 1)
+  assert.ok(urls[0].startsWith('https://himalayas.app/'))
+})

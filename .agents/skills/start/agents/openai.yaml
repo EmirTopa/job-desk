@@ -1,0 +1,4 @@
+interface:
+  display_name: "Start Job Desk"
+  short_description: "Set up Job Desk and run your first job search"
+  default_prompt: "Use $start to set up my job search in Job Desk."

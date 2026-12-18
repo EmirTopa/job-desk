@@ -1,0 +1,25 @@
+node_modules/
+.env*
+*.sqlite*
+*.db*
+*.bak
+*.log
+*.pdf
+*.doc*
+*.csv
+*.jsonl
+*.json
+!package.json
+!package-lock.json
+data/
+backups/
+exports/
+.DS_Store
+.idea/
+.vscode/
+playwright-report/
+test-results/
+
+# Private onboarding files
+career.md
+*.docx

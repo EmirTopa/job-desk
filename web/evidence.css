@@ -1,0 +1,102 @@
+.aiBar {
+  padding: 12px 15px;
+  gap: 12px;
+  background: #efedff;
+  border-radius: 14px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  color: #534d74;
+  font-size: 13px;
+}
+#aiInfo,
+#aiStop {
+  color: #5636c3;
+}
+#aiProgress {
+  flex: 1;
+  min-width: 135px;
+}
+.aiBar button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+.compareOne {
+  justify-content: flex-start;
+  color: #5b40bf;
+  font-size: 13px;
+  gap: 6px;
+  margin: 5px 0 12px;
+}
+#compareSaved {
+  margin: 16px 0;
+}
+#evidence {
+  padding: 0 24px 24px;
+  width: min(610px, 96vw);
+  max-height: 90dvh;
+  overflow-wrap: anywhere;
+}
+.evidenceHead {
+  padding: 20px 0;
+  background: white;
+  position: sticky;
+  top: 0;
+  border-bottom: 1px solid #e9e8f0;
+}
+#evidenceContent {
+  line-height: 1.55;
+  color: #515771;
+}
+#evidenceContent h3 {
+  font-size: 18px;
+  margin: 20px 0 4px;
+  color: #29253d;
+}
+#evidenceContent h4 {
+  color: #342965;
+  font-size: 15px;
+  margin: 16px 0 9px;
+}
+#evidenceContent p {
+  margin: 6px 0 14px;
+}
+#evidenceContent section {
+  border: 1px solid #e7e5f2;
+  background: #fcfbff;
+  padding: 14px 16px;
+  margin: 10px 0;
+  border-radius: 12px;
+}
+#evidenceContent section h4 {
+  margin: 0 0 10px;
+}
+#evidenceContent small {
+  color: #5e4baf;
+  font-weight: 650;
+}
+#evidenceContent blockquote {
+  border-left: 3px solid #aa9aef;
+  padding-left: 12px;
+  margin: 6px 0;
+}
+#evidenceContent li {
+  margin-bottom: 8px;
+}
+.aiCount {
+  border-radius: 10px;
+  padding: 12px;
+  background: #eeebff;
+  color: #5336b4;
+  font-weight: 650;
+}
+.aiWarning {
+  color: #974711;
+}
+@media (max-width: 520px) {
+  #evidence {
+    padding: 0 15px 18px;
+  }
+  .aiBar {
+    gap: 8px;
+  }
+}
