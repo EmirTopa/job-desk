@@ -136,7 +136,8 @@ const relocationLabels = {
 }
 function relocationTag(j) {
   if (!onSite(j)) return ''
-  const [text, kind] = relocationLabels[j.relocation || ''] || relocationLabels['']
+  const [text, kind] =
+    relocationLabels[j.relocation || ''] || relocationLabels['']
   return '<span class="tag reloc ' + kind + '">' + esc(text) + '</span>'
 }
 function details(j, full = false) {
