@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { discovery, normalize } from '../feeds.js'
+import { companyJob, discovery, normalize } from '../feeds.js'
 import { assess, listingKey } from '../web/match.js'
 const row = {
   title: 'Senior front-end developer',
@@ -230,4 +230,38 @@ test('additional feeds map public links, suppress invalid URLs and reuse the Rem
   assert.equal(feed.jobs[3].mode, 'Hybrid')
   await discovery(get, disk)('', [], ['Remotive'])
   assert.equal(calls.length, 4)
+})
+
+test('only match employer-supplied forms on the same board and vacancy', () => {
+  for (const [provider, domain, suffix] of [
+    ['Lever', 'jobs.lever.co', 'apply'],
+    ['Ashby', 'jobs.ashbyhq.com', 'application'],
+  ]) {
+    const url = 'https://' + domain + '/demo/123'
+    const board = { provider, slug: 'demo', company: 'Demo' }
+    const job = (applyUrl) =>
+      companyJob(
+        {
+          title: 'Designer',
+          text: 'Designer',
+          hostedUrl: url,
+          jobUrl: url,
+          applyUrl,
+        },
+        board,
+      )
+    assert.equal(
+      job(url + '/' + suffix + '?utm_source=feed').apply,
+      url + '/' + suffix,
+    )
+    for (const invalid of [
+      undefined,
+      url + '/other',
+      url.replace('123', '999') + '/' + suffix,
+      'https://other.example.org/demo/123/' + suffix,
+    ]) {
+      assert.equal(job(invalid).apply, '')
+      assert.equal(job(invalid).url, url)
+    }
+  }
 })

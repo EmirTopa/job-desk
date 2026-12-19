@@ -12,6 +12,7 @@ function openJob(j = {}, s = 'To apply') {
     'follow',
     'n',
     'url',
+    'apply',
     'prep',
     'pay',
     'place',
@@ -146,10 +147,9 @@ function inspectJob(j, tab = 0) {
       paragraph('Notes', j.n)
   if (tab === 1)
     content =
-      '<div class="flex actions">' +
-      link(j.apply || j.url, 'Open application') +
-      (profile.hasCv ? '<button class=btn id=jobCv>Download CV</button>' : '') +
-      '</div>' +
+      (profile.hasCv
+        ? '<div class="flex actions"><button class=btn id=jobCv>Download CV</button></div>'
+        : '') +
       paragraph('Before sending', j.check) +
       (drafts.length
         ? drafts
@@ -190,7 +190,10 @@ function inspectJob(j, tab = 0) {
       )
       .join('') +
     '</select>' +
-    link(j.url, 'Open listing') +
+    link(j.apply, 'Open application') +
+    (j.url !== j.apply
+      ? link(j.url, valid(j.apply) ? 'Original listing' : 'Open listing')
+      : '') +
     '</div><div class="flex tabs">' +
     [
       'Overview',

@@ -34,7 +34,7 @@ const fold = (v) =>
     .toLowerCase()
     .trim()
     .replace(/\s+/g, ' ')
-const summary = ({ id, revision, c, r, s, date, url, follow, watch }) => ({
+const summary = ({
   id,
   revision,
   c,
@@ -42,6 +42,18 @@ const summary = ({ id, revision, c, r, s, date, url, follow, watch }) => ({
   s,
   date,
   url,
+  apply,
+  follow,
+  watch,
+}) => ({
+  id,
+  revision,
+  c,
+  r,
+  s,
+  date,
+  url,
+  apply,
   follow,
   watch,
 })
@@ -82,6 +94,7 @@ export function record(store, input) {
   if (input.date) patch.date = input.date
   if (input.follow !== undefined) patch.follow = input.follow
   if (input.watch !== undefined) patch.watch = input.watch
+  if (input.apply !== undefined) patch.apply = input.apply
   if (input.relocation !== undefined) patch.relocation = input.relocation
   if (nonempty(input.note) && !job.n.split('\n').includes(input.note.trim()))
     patch.n = [job.n, input.note.trim()].filter(Boolean).join('\n')
@@ -97,7 +110,13 @@ export function add(store, input) {
   if (!nonempty(input.c) || !nonempty(input.r))
     fail('Company and role required.')
   const all = store.list()
-  const existing = input.url ? lookup(all, { url: input.url }) : []
+  const existing = [
+    ...new Set(
+      [input.url, input.apply]
+        .filter(Boolean)
+        .flatMap((url) => lookup(all, { url })),
+    ),
+  ]
   const same = lookup(all, { c: input.c, r: input.r })
   if (
     existing.length ||
@@ -153,6 +172,7 @@ export async function search(
     if (
       !key ||
       keys.has(key) ||
+      (j.apply && keys.has(listingKey(j.apply))) ||
       (input.skippedOnly ? !j.skipped : j.skipped && !input.includeSkipped) ||
       (cutoff && (!j.published || j.published < cutoff)) ||
       (input.newOnly && !j.firstSeen) ||
@@ -160,6 +180,7 @@ export async function search(
     )
       continue
     keys.add(key)
+    if (j.apply) keys.add(listingKey(j.apply))
     // Do not estimate pay across currencies without current rates.
     const match = assess(j, p, { [p.currency]: 1 })
     if (match.exclusions.length) continue
@@ -168,6 +189,7 @@ export async function search(
       c,
       r,
       url,
+      apply: j.apply || '',
       kind,
       mode,
       place,

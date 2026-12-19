@@ -124,6 +124,24 @@ export function normalize(row, source, now = Date.now()) {
     ...payInfo(row),
   }
 }
+// Trust the board's application URL only when it belongs to this exact posting.
+function boardApplication(row, source, url) {
+  const lever = source === 'Lever'
+  if (!lever && source !== 'Ashby') return ''
+  const raw = link(row.applyUrl, lever ? 'jobs.lever.co' : 'jobs.ashbyhq.com')
+  if (!raw) return ''
+  const posting = new URL(url),
+    apply = new URL(raw)
+  const path = posting.pathname.replace(/\/+$/, '')
+  if (
+    apply.origin !== posting.origin ||
+    !/^\/[^/]+\/[^/]+$/.test(path) ||
+    apply.pathname.replace(/\/+$/, '') !==
+      path + (lever ? '/apply' : '/application')
+  )
+    return ''
+  return apply.origin + apply.pathname
+}
 export function companyJob(row, board, now = Date.now()) {
   const gh = board.provider === 'Greenhouse',
     lever = board.provider === 'Lever'
@@ -171,6 +189,7 @@ export function companyJob(row, board, now = Date.now()) {
   const pay = row.salaryRange
   return {
     source: board.provider,
+    apply: boardApplication(row, board.provider, url),
     c: board.company,
     r,
     url,
