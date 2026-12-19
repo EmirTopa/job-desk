@@ -40,7 +40,10 @@ const fields = [
   'check',
   'score',
   'prep',
+  'relocation',
 ]
+// Empty means the listing does not say whether relocation support is offered.
+const relocations = ['', 'Offered', 'Not offered']
 const fail = (status, message) => {
   throw Object.assign(new Error(message), { status })
 }
@@ -61,6 +64,8 @@ function validate(input) {
     fail(400, 'Company, role and valid status required')
   if (!validDate(job.date) || (job.follow && !validDate(job.follow)))
     fail(400, 'Invalid record or follow-up date')
+  if (!relocations.includes(job.relocation))
+    fail(400, 'Invalid relocation: use Offered, Not offered or leave empty')
   for (const k of ['url', 'mail', 'apply', 'prep']) {
     if (job[k] && (!/^https?:\/\//i.test(job[k]) || !URL.canParse(job[k])))
       fail(400, 'Invalid link')

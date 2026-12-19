@@ -82,6 +82,7 @@ export function record(store, input) {
   if (input.date) patch.date = input.date
   if (input.follow !== undefined) patch.follow = input.follow
   if (input.watch !== undefined) patch.watch = input.watch
+  if (input.relocation !== undefined) patch.relocation = input.relocation
   if (nonempty(input.note) && !job.n.split('\n').includes(input.note.trim()))
     patch.n = [job.n, input.note.trim()].filter(Boolean).join('\n')
   if (Object.entries(patch).every(([k, v]) => job[k] === v))

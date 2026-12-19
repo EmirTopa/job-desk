@@ -73,6 +73,31 @@ test('chat updates the shared board and preserves notes, dates and statuses', as
   )
   assert.equal(board.version(), 4)
 })
+test('relocation is saved on add, updated by chat and validated', async (t) => {
+  const { store, board } = fixture(t)
+  const saved = add(store, { ...role, mode: 'On-site', relocation: 'Offered' })
+  assert.equal(board.list()[0].relocation, 'Offered')
+  const changed = record(store, {
+    id: saved.job.id,
+    revision: 1,
+    s: 'Review',
+    relocation: 'Not offered',
+  })
+  assert.equal(changed.changed, true)
+  assert.equal(board.list()[0].relocation, 'Not offered')
+  assert.equal(board.list()[0].s, 'Review')
+  assert.throws(
+    () =>
+      record(store, {
+        id: saved.job.id,
+        revision: 2,
+        s: 'Review',
+        relocation: 'Maybe',
+      }),
+    /relocation/i,
+  )
+  assert.equal(board.list()[0].relocation, 'Not offered')
+})
 test('ambiguous companies are never updated silently', async (t) => {
   const { store } = fixture(t)
   add(store, role)
