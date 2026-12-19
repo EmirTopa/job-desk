@@ -1,4 +1,5 @@
 import { discoveryStore } from './watch.js'
+import { listingKey } from './web/match.js'
 import { profileStore } from './profile.js'
 import { DatabaseSync } from 'node:sqlite'
 import { mkdirSync, existsSync } from 'node:fs'
@@ -136,15 +137,40 @@ export function openStore(dir) {
         const previous = old ? JSON.parse(old.body) : {}
         const job = validate({ date: day(), s: 'Review', ...previous, ...row })
         if (previous.s !== job.s && row.date === undefined) job.date = day()
-        const duplicate =
-          job.url &&
-          db
-            .prepare(
-              "SELECT id FROM jobs WHERE json_extract(body,'$.url')=? AND id<>?",
+        if (job.apply && job.apply !== previous.apply && !batch) {
+          const destination = new URL(job.apply)
+          if (
+            destination.protocol !== 'https:' ||
+            destination.username ||
+            destination.password ||
+            /\s/.test(job.apply)
+          )
+            fail(400, 'Use a public HTTPS application URL without credentials')
+        }
+        if (
+          !batch &&
+          (job.apply !== previous.apply || job.url !== previous.url)
+        ) {
+          const changed = new Set(
+            [job.url, job.apply]
+              .filter(
+                (link) =>
+                  link && link !== previous.url && link !== previous.apply,
+              )
+              .map(listingKey),
+          )
+          if (
+            changed.size &&
+            list().some(
+              (other) =>
+                other.id !== key &&
+                [other.url, other.apply].some(
+                  (link) => link && changed.has(listingKey(link)),
+                ),
             )
-            .get(job.url, key)
-        if (duplicate && !batch && job.url !== previous.url)
-          fail(409, 'This listing URL is already tracked')
+          )
+            fail(409, 'This listing or application URL is already tracked')
+        }
         job.history = previous.history || []
         if (batch && Array.isArray(row.history)) {
           for (const h of row.history) {
