@@ -16,6 +16,7 @@ function openJob(j = {}, s = 'To apply') {
     'pay',
     'place',
     'mode',
+    'relocation',
     'kind',
     'stack',
     'watch',

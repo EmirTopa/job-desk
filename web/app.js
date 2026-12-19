@@ -121,6 +121,25 @@ const regions = {
   none: (j) => !j.place,
 }
 const due = (j) => j.follow && j.follow <= now()
+const remotePlace = /remote|worldwide|anywhere|home ?office/i
+// City/country label for jobs that need presence on site (Hybrid, On-site or
+// an unspecified setup at a concrete place). Remote jobs get no label.
+const onSite = (j) =>
+  j.mode
+    ? j.mode !== 'Remote'
+    : Boolean((j.place || '').trim()) && !remotePlace.test(j.place)
+const locationLabel = (j) => (onSite(j) ? (j.place || '').trim() : '')
+const relocationLabels = {
+  Offered: ['Relocation offered', 'yes'],
+  'Not offered': ['No relocation', 'no'],
+  '': ['Relocation not stated', 'unknown'],
+}
+function relocationTag(j) {
+  if (!onSite(j)) return ''
+  const [text, kind] =
+    relocationLabels[j.relocation || ''] || relocationLabels['']
+  return '<span class="tag reloc ' + kind + '">' + esc(text) + '</span>'
+}
 function details(j, full = false) {
   const pay = displayPay(j.pay)
   const tags = (j.stack || '')
@@ -130,6 +149,8 @@ function details(j, full = false) {
   const chips = full ? tags : tags.slice(0, 3)
   if (!full && tags.length > 3) chips.push('+' + (tags.length - 3))
   const interview = indexOfStage(j.s) === 3
+  // Compact cards show the place as a footer label instead, so skip it here.
+  const place = full || !locationLabel(j) ? j.place : ''
   return (
     (chips.length
       ? '<div class=chips>' +
@@ -140,11 +161,11 @@ function details(j, full = false) {
     (interview && j.watch
       ? '<div class=event>' + icon('calendar') + esc(j.watch) + '</div>'
       : '') +
-    (full || j.place || j.mode
+    (full || place || j.mode
       ? '<div class=detail>' +
-        (j.place || full ? icon('pin') : '') +
+        (place || full ? icon('pin') : '') +
         '<span class=geo>' +
-        esc(j.place || (full ? 'Location unknown' : '')) +
+        esc(place || (full ? 'Location unknown' : '')) +
         '</span>' +
         (j.mode
           ? '<span class="mode ' +
@@ -201,6 +222,7 @@ function card(j) {
             ].includes(j.s)
           ? ''
           : j.s
+  const where = expanded ? '' : locationLabel(j)
   const time = j.follow
     ? 'Due ' + short(j.follow)
     : j.s === 'Applied'
@@ -231,6 +253,20 @@ function card(j) {
     esc(j.r) +
     '</div>' +
     details(j, expanded) +
+    (onSite(j)
+      ? '<div class=labels>' +
+        (where
+          ? '<span class="tag loc" title="' +
+            esc(where) +
+            '">' +
+            icon('pin') +
+            '<span>' +
+            esc(where) +
+            '</span></span>'
+          : '') +
+        relocationTag(j) +
+        '</div>'
+      : '') +
     '<footer>' +
     (label ? '<span class=tag>' + esc(label) + '</span>' : '') +
     (j.drafts?.length
