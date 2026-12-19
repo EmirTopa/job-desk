@@ -1,5 +1,7 @@
 # Daily Job Desk search
 
+Follow [Asking questions in chat](AGENTS.md#asking-questions-in-chat) for all interactive questions. Use one native choice card at a time and wait for the reply. If unavailable, offer lettered choices and a custom reply in chat.
+
 ## Schedule setup in chat
 
 Only configure a recurring task when asked, including an affirmative answer during onboarding. A request to run one search does not authorise recurrence. Confirm unresolved time, time zone, result cap and what information may enter the assistant context. Tell the person a scheduled agent consumes their provider's allowance. Keep CV excerpts, identifying data, personal history and salary figures out of task instructions.

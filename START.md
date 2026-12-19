@@ -1,5 +1,7 @@
 # Start Job Desk
 
+Follow [Asking questions in chat](AGENTS.md#asking-questions-in-chat) for all interactive questions. Use one native choice card at a time and wait for the reply. If unavailable, offer lettered choices and a custom reply in chat.
+
 Follow this order for a new user. Ask one short question at a time and wait for the answer. Use the person's language. Reuse what they already shared. Do the setup work yourself. Never ask someone to edit configuration files.
 
 Read ASSISTANT.md. Silently run `node desk.js status` and `node desk.js career` with an empty object to identify a returning user. Use Node 22.16+ with SQLite, preferably Node 24 LTS. A remote checkout without access to the person's local workspace cannot update their board. Explain that limitation and avoid creating a duplicate workspace. For an existing profile or career file, offer to resume the unfinished step or change preferences. Never reset saved work or repeat declined steps.
@@ -24,18 +26,38 @@ Ask “What position would you like to apply for next?” Offer plausible altern
 
 Say “Please answer these yourself, in your own words. Don’t use AI to write the answers. Rough notes are fine. You can skip this step or individual questions, but I recommend answering what you can. Your examples help me suggest changes that sound like you.”
 
-Use career with create and personalised questions as described in ASSISTANT.md. Give a clickable local file link and offer to walk through the questions in small groups in chat. Explain that chat answers are visible to their provider. Let them answer privately in the file. Ask before reading private answers into the assistant context. If they prefer, use only excerpts they choose to share.
+Use career with create and personalised questions as described in ASSISTANT.md. Give a clickable local file link and offer to walk through the questions one at a time in chat. Explain that chat answers are visible to their provider. Let them answer privately in the file. Ask before reading private answers into the assistant context. If they prefer, use only excerpts they choose to share.
 
 Tailor prompts to their actual target and résumé. Ask about one real responsibility, a difficult decision, what they owned versus their team, and evidence of an outcome. Ask for a baseline and source if they cite a number. Explore transferable skills and gaps. Skip already answered questions in chat. Never invent answers, fill a blank from inference or rewrite their voice. If they answer in chat and want them saved, record their words verbatim in the appropriate sections of the private file. Preserve manual edits and confirm ambiguous mappings. If they want to fill it in later, provide the path and invite them to say “I’ve finished career.md”. Pause here unless they ask to continue or skip.
 
-## 5. Suggest résumé updates
+## 5. Review the answers together
 
-After answers or an explicit skip, use only permitted evidence. Compare the target against RESUME.md and propose the highest-impact changes first. Show the original wording, suggested wording, and the answer supporting it. Separate private constraints from publishable claims. Flag unsupported claims and missing facts. When skipped, explain the limits of the review. Ask before producing a revised copy. Never overwrite their original or attach a replacement without approval.
+When the user says they finished career.md, resume here without restarting setup. Respect the reading permission in section 4. If permission is missing, ask only whether to read the answers or use selected excerpts, then wait.
+
+### One decision per turn
+
+- Review the authorised evidence privately. Start with the most important unresolved fact affecting the target résumé. Skip anything already answered. Keep the remaining questions to yourself. Do not begin with a long critique, numbered checklist or preview of later questions.
+- Give at most one sentence of context, then ask exactly one short question. Use the host’s native interactive picker when available. In Claude Code use AskUserQuestion. In Codex use request_user_input or request_user_input_async when exposed. Send a single question with single selection. Never batch questions, even if the tool supports multiple. Wait for the user's reply before doing anything else.
+- Offer two or three concise, relevant choices with short descriptions. Allow a custom answer through the host’s built-in free-text option. If no picker is available, show the same single question with lettered options and invite a custom reply. Support “Skip” or “I’m unsure”. End the message immediately after the picker or custom-reply invitation. Never append a sentence about what you will ask next. Never treat a default selection or silence as confirmation.
+- For a factual conflict, offer neutral interpretations grounded in the supplied material. Never recommend a fact, invent an answer or guess a proficiency level. For an editing choice, put the strongest option first and explain why. If the user skips, omit the disputed detail and continue. Reassess after each answer and drop questions it resolved.
+- Keep questions about ownership and permission to name a client separate. Leave salary and other search preferences for section 6. They never block résumé work. If no facts need clarification, go directly to the first suggested change.
+
+Example of a single decision when two timeframes appear in the notes
+
+**Which timeframe does the result cover?**
+
+- **The pilot** — Describe only the trial period.
+- **The full rollout** — Use the broader period.
+- **Unsure** — Leave out the timeframe for now.
+
+### Review edits
+
+After clarifications or an explicit skip, use only permitted evidence. Offer one meaningful edit at a time using the same picker. Let the user accept, keep the original or suggest their own wording. Wait after each edit. Give the full list only if requested. Compare the target against RESUME.md and propose the highest-impact changes first. Show the original wording, suggested wording, and the answer supporting it. Separate private constraints from publishable claims. Flag unsupported claims and missing facts. When skipped, explain the limits of the review. Ask for approval to create a revised copy in a separate turn after the review. Never overwrite their original or attach a replacement without approval.
 
 ## 6. Save and start searching
 
-Confirm the profile summary, including missing work setup, contract types, sponsorship, deal breakers and optional pay floor with currency, period and gross or net. Save approved answers with configure and the current revision. Use a brief confirmed experience summary for matching. Never copy the whole questionnaire into the profile. Ask before attaching a PDF. For optional local CPU matching run `npm run setup:ai` after dependency setup. Check status, run `node desk.js start` and share the board link. If detached processes are blocked, keep `npm start` running and verify the URL.
+Continue with one missing preference per turn using the same picker where useful. Confirm the profile summary, including missing work setup, contract types, sponsorship, deal breakers and optional pay floor with currency, period and gross or net. Save approved answers with configure and the current revision. Use a brief confirmed experience summary for matching. Never copy the whole questionnaire into the profile. Ask before attaching a PDF. For optional local CPU matching run `npm run setup:ai` after dependency setup. Check status, run `node desk.js start` and share the board link. If detached processes are blocked, keep `npm start` running and verify the URL.
 
 Ask “Are there any companies you’d like me to watch?” Verify public boards using ASSISTANT.md. Offer a first search. Ask before adding roles unless already authorised.
 
-Even when they skip the first search, ask once “Would you like a daily search that saves up to five new matches to Review? Would 8 am in your time zone work?” Skip if already scheduled or declined. Confirm the time zone and follow DAILY.md if accepted. Never schedule from a prompt alone. Finish with the board link, saved choices, search results if requested and actual scheduling state.
+Even when they skip the first search, ask once “Would you like a daily search at 8 am local time that saves up to five new matches to Review?” Skip if already scheduled or declined. Confirm the time zone and follow DAILY.md if accepted. Never schedule from a prompt alone. Finish with the board link, saved choices, search results if requested and actual scheduling state.
