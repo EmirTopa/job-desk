@@ -6,9 +6,9 @@
 
 **Find jobs in chat. Track every application on one local board.**
 
-Claude Code, Codex or another local AI assistant interviews you about your career, finds jobs that fit and helps you answer application questions in your own voice.
+Claude Code, Codex or another local AI assistant interviews you about your career, finds jobs that fit and helps you answer application questions in your own voice. With a compatible email connector, it can also flag interview invitations and deadlines.
 
-[Quick start](#quick-start) · [Application answers](#application-answers) · [Try it in chat](#try-it-in-chat) · [Daily search](#daily-search) · [User guide](docs/guide.md) · [MIT license](LICENSE)
+[Quick start](#quick-start) · [Application answers](#application-answers) · [Try it in chat](#try-it-in-chat) · [Daily search](#daily-search) · [Email updates](#email-updates) · [User guide](docs/guide.md) · [MIT license](LICENSE)
 
 </div>
 
@@ -77,7 +77,17 @@ During setup, your assistant asks whether to create a daily search. You can also
 
 Your assistant asks before enabling a schedule. A [daily run](DAILY.md) needs a compatible scheduler with access to your checkout and local data. The dashboard can stay closed. Scheduled runs may use your assistant plan’s allowance.
 
-**You decide when to apply.** Job Desk does not submit applications, send messages or monitor your inbox.
+## Email updates
+
+**Catch interview invitations, assessment deadlines, offers and rejections in your daily job digest.** During setup, choose Gmail, Outlook / Microsoft 365 or name another provider. Your assistant checks whether it has a compatible connector and guides you through connecting it.
+
+Choose **Include in my daily search**, **Only when I ask** or **Skip email**. You can ask “Check my application emails since Monday” without changing your schedule.
+
+[Email checks](EMAIL.md) are read-only and limited to applications you track. Messages keep their read status. The assistant never replies or moves a card during a check. Ask separately to update the board. Selected content may enter your assistant provider’s context.
+
+Availability depends on your assistant’s connectors. Daily checks also require a scheduler with access to the approved account and private results. Without that access, job searches continue and you can share a redacted excerpt in chat if you like.
+
+**You decide when to apply.** Job Desk does not submit applications or send messages.
 
 ## Where your data goes
 
