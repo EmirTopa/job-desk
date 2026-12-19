@@ -80,7 +80,7 @@ async function refreshRates() {
     rateStatus(ok ? 'Checked online' : 'Offline fallback')
   }
   if (!ok) return
-  if (page === 'discover' || ($('sort').value === 'Salary' && !drag)) render()
+  if ($('sort').value === 'Salary' && !drag) render()
   for (const el of document.querySelectorAll('.rate[title]')) {
     if (el.title && el.lastChild?.nodeType === 3)
       el.lastChild.textContent = displayPay(el.title)

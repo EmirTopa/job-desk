@@ -2,9 +2,7 @@ import { createServer } from 'node:http'
 import { readFileSync } from 'node:fs'
 import { dataHome } from './data-home.js'
 import { openStore } from './storage.js'
-import { discovery } from './feeds.js'
 import { createMatcher } from './ai.js'
-const discover = discovery()
 
 const port = Number(process.env.PORT || 4179)
 const host = '127.0.0.1'
@@ -23,9 +21,6 @@ const files = new Map(
     'drawer.js',
     'profile-ui.js',
     'profile.css',
-    'discover.js',
-    'discover.css',
-    'match.js',
     'evidence.js',
     'evidence.css',
   ].map((name) => [
@@ -91,14 +86,9 @@ const server = createServer(async (req, res) => {
     if (
       !(
         req.method === 'POST' &&
-        [
-          '/api/jobs',
-          '/api/import',
-          '/api/backup',
-          '/api/discover',
-          '/api/skip',
-          '/api/match',
-        ].includes(req.url)
+        ['/api/jobs', '/api/import', '/api/backup', '/api/match'].includes(
+          req.url,
+        )
       ) &&
       !(id && req.method === 'PATCH') &&
       !(req.url === '/api/profile' && req.method === 'PUT')
@@ -121,17 +111,6 @@ const server = createServer(async (req, res) => {
     }
     const input = JSON.parse(body)
     if (req.url === '/api/match') return json(200, await matchRoles(input))
-    if (req.url === '/api/skip') return json(200, store.discovery.skip(input))
-    if (req.url === '/api/discover') {
-      if (typeof input?.q !== 'string' || input.q.length > 100)
-        return json(400, { error: 'Invalid keywords' })
-      return json(
-        200,
-        store.discovery.scan(
-          await discover(input.q.trim(), store.discovery.boards()),
-        ),
-      )
-    }
     if (req.url === '/api/profile') return json(200, store.profile.save(input))
     if ((req.url === '/api/import') !== Array.isArray(input))
       return json(400, { error: 'Unexpected payload' })

@@ -58,6 +58,18 @@ After clarifications or an explicit skip, use only permitted evidence. Offer one
 
 Continue with one missing preference per turn using the same picker where useful. Confirm the profile summary, including missing work setup, contract types, sponsorship, deal breakers and optional pay floor with currency, period and gross or net. Save approved answers with configure and the current revision. Use a brief confirmed experience summary for matching. Never copy the whole questionnaire into the profile. Ask before attaching a PDF. For optional local CPU matching run `npm run setup:ai` after dependency setup. Check status, run `node desk.js start` and share the board link. If detached processes are blocked, keep `npm start` running and verify the URL.
 
-Ask “Are there any companies you’d like me to watch?” Verify public boards using ASSISTANT.md. Offer a first search. Ask before adding roles unless already authorised.
+Before any first search or scheduling offer, follow “Choose sources for this person” in ASSISTANT.md. Pick a mix based on their profession, target region and work preferences. Explain it and ask for approval using one choice card. Save the selection even if they defer the first search. Ask separately “Are there any companies you’d like me to watch?” Verify public boards using ASSISTANT.md. Offer a first search. Ask before adding roles unless already authorised.
 
-Even when they skip the first search, ask once “Would you like a daily search at 8 am local time that saves up to five new matches to Review?” Skip if already scheduled or declined. Confirm the time zone and follow DAILY.md if accepted. Never schedule from a prompt alone. Finish with the board link, saved choices, search results if requested and actual scheduling state.
+## 7. Offer to schedule the daily search
+
+Proactively offer a daily search once before finishing setup, even if the first manual search was skipped. Skip this offer if already scheduled, declined or deferred. Use the detected time zone in place of [zone]. Mention that scheduled runs can use the assistant plan’s allowance.
+
+“I recommend a daily search so you can review fresh matches each morning. Should I schedule it for 8 am [zone] and save up to five new jobs to Review each day?”
+
+Use one choice card and wait for the reply.
+
+- **Schedule it** — Use the proposed time and limit.
+- **Change the time or limit** — Ask about one change at a time, then confirm the updated schedule.
+- **Not now** — Leave schedules untouched.
+
+Only proceed after explicit agreement. Follow DAILY.md to check access, avoid duplicates and verify the schedule. If scheduling is unavailable, give the exact request they can use in a compatible host and state that no task was created. Finish with the board link, saved choices, search results if requested and actual scheduling state.

@@ -223,3 +223,78 @@ test('audit reads a PDF end to end and only shares text on request', async () =>
   assert.deepEqual(summary.detected, ['Experience'])
   assert.equal((await audit({ includeText: true }, profile)).text, 'Experience')
 })
+
+test('assistant source choices survive sessions, detect profile changes and restrict feed calls', async (t) => {
+  const { store, board } = fixture(t)
+  const read = () => run(board, 'sources', {})
+  const plan = {
+    feeds: ['Jobicy', 'Jobicy'],
+    web: true,
+    sites: ['Example.ORG'],
+    revision: 0,
+  }
+  assert.deepEqual((await read()).feeds, ['Himalayas', 'Arbeitnow'])
+  await assert.rejects(run(store, 'sources', { ...plan, feeds: ['Made up'] }))
+  await assert.rejects(
+    run(store, 'sources', { ...plan, sites: ['https://example.org/private'] }),
+  )
+  await run(store, 'sources', plan)
+  await assert.rejects(run(store, 'sources', plan))
+  const calls = []
+  await search(board, {}, async (q, boards, feeds) => {
+    calls.push(...feeds)
+    return { jobs: [], sources: [] }
+  })
+  assert.deepEqual(calls, ['Jobicy'])
+  assert.deepEqual((await read()).sites, ['example.org'])
+  await run(store, 'configure', {
+    revision: 0,
+    name: 'Sample',
+    roles: 'Analyst',
+  })
+  assert.equal((await read()).profileChanged, true)
+  await run(store, 'sources', { revision: 1, web: false, feeds: [] })
+  assert.equal((await read()).web, false)
+  assert.deepEqual((await read()).sites, [])
+  assert.equal((await run(board, 'search', {})).sources.length, 0)
+})
+test('web findings use local history, exclusions and tracked links without fetching URLs', async (t) => {
+  const { store } = fixture(t)
+  await run(store, 'configure', {
+    revision: 0,
+    name: 'Sample',
+    roles: 'Designer',
+    avoid: 'Gambling',
+  })
+  const input = {
+    webResults: [
+      role,
+      role,
+      { ...role, url: role.url + '/old', expires: '2020-01-01' },
+      { ...role, url: role.url + '/2', r: 'Gambling Designer' },
+    ],
+  }
+  const scan = () => search(store, input, () => assert.fail('unexpected fetch'))
+  const result = await scan()
+  assert.equal(result.untracked, 1)
+  assert.equal(result.candidates[0].source, 'example.org')
+  await run(store, 'skip', { url: role.url, skipped: true })
+  assert.equal((await scan()).untracked, 0)
+  await run(store, 'skip', { url: role.url, skipped: false })
+  add(store, role)
+  assert.equal((await scan()).untracked, 0)
+  await assert.rejects(
+    search(store, { webResults: [{ ...role, url: 'file:///example' }] }),
+  )
+})
+test('more than eight verified boards can be watched', async (t) => {
+  const { store } = fixture(t)
+  for (let i = 0; i < 9; i++)
+    store.discovery.watch({
+      action: 'add',
+      slug: 'studio' + i,
+      company: 'Studio',
+      provider: 'SmartRecruiters',
+    })
+  assert.equal(store.discovery.boards().length, 9)
+})

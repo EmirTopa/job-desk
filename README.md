@@ -6,9 +6,9 @@
 
 **Find jobs in chat. Track every application on one local board.**
 
-Use Claude Code, Codex or another local assistant to review your résumé, find openings and keep your job search up to date.
+Claude Code, Codex or another local AI assistant interviews you about your career, finds jobs that fit and helps you answer application questions in your own voice.
 
-[Quick start](#quick-start) · [Try it in chat](#try-it-in-chat) · [Daily search](#daily-search) · [User guide](docs/guide.md) · [MIT license](LICENSE)
+[Quick start](#quick-start) · [Application answers](#application-answers) · [Try it in chat](#try-it-in-chat) · [Daily search](#daily-search) · [User guide](docs/guide.md) · [MIT license](LICENSE)
 
 </div>
 
@@ -42,7 +42,16 @@ Open that folder in your assistant and send the first message below.
 1. **Share a résumé.** The assistant checks readable text and section order against the [résumé template](RESUME.md). You can use a PDF, paste text or skip this step.
 2. **Pick your next role.** Your assistant prepares a private `career.md` with questions about decisions, ownership and results. Answer in your own words, without AI. Rough notes are enough. You can skip questions and return later.
 3. **Review suggested edits.** Compare your original wording with suggestions grounded in your answers. You decide what goes into a revised copy.
-4. **Set your search preferences.** Choose locations, working arrangements, pay and deal breakers. Name companies to follow, then try a first search.
+4. **Set your search preferences.** Choose locations, working arrangements, pay and deal breakers. Your assistant recommends sources based on your profession, region and preferences. Approve the mix, name companies to follow and try a first search.
+5. **Set up a daily search.** Your assistant offers to find fresh matches each morning and save up to five for you to review. Choose a time or skip it.
+
+## Application answers
+
+> “Tell us about a time you improved a process. What was your contribution?”
+
+Paste the employer’s question and any word limit into chat. With your permission, the assistant looks through your résumé and career notes for a relevant example. If your notes say “we automated reporting,” it asks **“Which part did you personally handle?”** before drafting an answer.
+
+The interview covers what you did, what the team did and how you know it worked. The assistant asks one follow-up at a time, checks conflicting details with you and leaves out numbers you can’t verify. You get a draft in your own voice to edit and submit yourself.
 
 ## Try it in chat
 
@@ -50,13 +59,19 @@ Open that folder in your assistant and send the first message below.
 | --- | --- |
 | “Find five remote design roles in Europe. Save the best two.” | The assistant checks new openings against your preferences and adds suitable roles to **Review**. |
 | “Which parts of my retail experience transfer to customer success?” | Compare a listing with examples from your experience and identify gaps worth checking. |
-| “Watch these companies for new openings.” | Follow up to eight public employer boards across Greenhouse, Lever and Ashby. |
+| “Watch these companies for new openings.” | Follow public employer boards on Greenhouse, Lever, Ashby and SmartRecruiters. |
 | “I applied at Northwind today.” | Update the matching card and preserve its history. |
 | “Who should I follow up with this week?” | Review outstanding reminders before deciding whom to contact. |
 
-The **Discover** page also pulls public listings from Himalayas and Arbeitnow. Filter locally, check possible reposts and skip listings across searches. The board defaults to EUR. Hover over a converted salary to see the original amount.
+## Where your assistant searches
+
+Ask in chat or schedule a search. Your assistant can scan **Himalayas, Arbeitnow, Jobicy, Remote OK and Remotive**, plus the companies you follow. With your permission and a web-enabled assistant, it can also search the wider web, including regional job sites, specialist boards and employer career pages. Ask “Which sources are you using?” to review or change the saved selection.
+
+Your assistant can save promising roles to **Review**. Use the dashboard to compare, track and update your applications.
 
 ## Daily search
+
+During setup, your assistant asks whether to create a daily search. You can also start one later by saying this in chat.
 
 > “Every morning at 8 in my time zone, save up to five new matches to Review. Tell me why each fits and what I should check.”
 
@@ -64,21 +79,11 @@ Your assistant asks before enabling a schedule. A [daily run](DAILY.md) needs a 
 
 **You decide when to apply.** Job Desk does not submit applications, send messages or monitor your inbox.
 
-## Optional local CV matching
-
-```sh
-npm ci --ignore-scripts
-npm run setup:ai
-npm start
-```
-
-Select **Compare with CV** to see which parts of your résumé support a listing’s requirements. The downloaded model runs on your CPU. Check the examples yourself, especially dates, credentials and eligibility. A match score cannot predict a hiring decision.
-
 ## Where your data goes
 
 - **On your device** — your board, profile, attached CV and career notes live under `~/.job-desk/` by default. The database and backups are unencrypted. Keep them out of Git.
 - **In chat** — your assistant provider may receive messages and tool output. Review what you share. A web-only chat needs a connection to your local workspace to update the board.
-- **Online** — public feeds, watched boards and exchange rates use network requests. Search Himalayas sends the keywords you enter. Local preference matching keeps your profile out of those requests.
+- **Online** — public feeds, watched boards and exchange rates use network requests. Web searches and targeted Himalayas queries send public keywords to the relevant provider. Local preference matching keeps your profile out of those requests.
 
 See the [user guide](docs/guide.md) for backups, recovery, scoring, imports and the local API.
 

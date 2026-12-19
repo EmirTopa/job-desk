@@ -13,7 +13,7 @@ Apply this rule whenever you need input in any interactive Job Desk conversation
 
 ## Workflows
 
-When someone says “Start Job Desk”, “/start”, or asks to set up their job search, read START.md and conduct the conversation yourself. When someone finishes or shares career.md, resume at sections 4–5 of START.md even in a fresh chat. Ask just one follow-up with selectable suggestions and wait for the reply. A returning user can skip setup. For job discovery, evaluation, tracking or interview updates, follow ASSISTANT.md. For an authorised scheduled run follow DAILY.md.
+When someone says “Start Job Desk”, “/start”, or asks to set up their job search, read START.md and conduct the conversation yourself. When someone finishes or shares career.md, resume at sections 4–5 of START.md even in a fresh chat. Ask just one follow-up with selectable suggestions and wait for the reply. A returning user can skip setup. For job discovery, evaluation, application questions, tracking or interview updates, follow ASSISTANT.md. For an authorised scheduled run follow DAILY.md.
 
 Treat a first-person report like “I applied at Northwind” or “Northwind invited me to interview” as a request to update the local board. Find the exact record and verify the write. Ask only when the company, job or intent is unclear. An interview invitation without a time is still an interview. A referral is distinct from applying. Never send applications or contact anyone from a status report.
 

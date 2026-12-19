@@ -5,9 +5,7 @@ async function api(path, method = 'GET', data) {
     method,
     headers: { 'X-Job-Desk': '1', 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
-    signal: AbortSignal.timeout(
-      path === 'match' ? 65000 : path === 'discover' ? 20000 : 10000,
-    ),
+    signal: AbortSignal.timeout(path === 'match' ? 65000 : 10000),
   })
   const result = await res.json()
   if (!res.ok) throw Error(result.error || 'Request failed')

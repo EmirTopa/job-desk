@@ -1,6 +1,6 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Job Desk</title><link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg"><link rel=stylesheet href="/style.css">
-<link rel="stylesheet" href="/profile.css"><link rel="stylesheet" href="/discover.css"><link rel=stylesheet href="/evidence.css"><header><nav><div class="brand flex"><span class=mark><span data-i=layers></span></span>Job desk</div><div id=views class=flex>
-<button data-page="home">Dashboard</button><button data-page="discover">Discover</button><button data-view="0">Applications</button><button data-page="interviews">Interviews</button><button data-view="1">Saved</button><button data-view="2">Archive</button></div>
+<link rel="stylesheet" href="/profile.css"><link rel=stylesheet href="/evidence.css"><header><nav><div class="brand flex"><span class=mark><span data-i=layers></span></span>Job desk</div><div id=views class=flex>
+<button data-page="home">Dashboard</button><button data-view="0">Applications</button><button data-page="interviews">Interviews</button><button data-view="1">Saved</button><button data-view="2">Archive</button></div>
 <input hidden type=file id=upload accept=".html,.json">
 <button class="muted push" id=importBtn>Import</button><button class=muted id=backup>Backup</button><button class=muted id=export>Export</button><button id=profileButton aria-label="Edit profile" disabled><span>Profile</span></button></nav></header>
 <main><div id=warning role=alert></div><div class=hero>
@@ -13,29 +13,7 @@
 <g fill=none stroke="#53477f" stroke-width="2.4" stroke-linecap="round"><path d="M606 50q9-1 14 6q4-8 12-9m28 21q5 0 9 4q2-5 8-7m-95 11q6-1 10 4q3-5 8-6"/></g>
 <path fill="url(#mist)" d="M0 0h1000v220H0z"/></svg>
 <small id=today></small><h1>Application board</h1><div class="flex stats" id=stats></div></div>
-<section id=discover hidden>
-<div class=discoveryInfo><span id=matchSummary></span><button id=profileMatch>Edit preferences</button></div>
-<div id=discoveryTools>
-<form id=searchOnline><input id=keywords type=search required maxlength=100 placeholder="Search remote roles online" aria-label="Keywords sent to Himalayas"><button class="btn primary" id=onlineSubmit>Search Himalayas</button></form>
-<button id=resetFeed class="btn secondary" hidden>Latest jobs</button>
-<button class=btn id=loadFeed>Refresh</button>
-</div>
-<small>Only the keywords you submit above go to Himalayas. Profile matching and filters run locally.</small>
-<div class=discoveryRow>
-<input type=search id=localSearch placeholder="Filter these results by role, company or skill" aria-label="Filter these results">
-<select id=sourceFilter aria-label="Job source"><option value="">All sources</option><option>Himalayas</option><option>Arbeitnow</option></select>
-<select id=historyFilter aria-label="Discovery history"><option value="">Unskipped</option><option value=new>First seen this scan</option><option value=week>Last 7 days</option><option value=skip>Skipped</option></select>
-<select id=matchFilter aria-label="Listing filter"><option value="">All openings</option><option value=strong>70%+ without conflicts</option><option value=remote>Remote</option><option value=paid>Pay listed</option></select>
-<select id=discoverySort aria-label="Order results"><option value=best>Best match</option><option value=ai>CV relevance</option><option value=new>Newest</option></select>
-<label><input type=checkbox id=showExcluded>Show excluded</label>
-</div>
-<div class=discoveryInfo><span role=status id=discoveryStatus></span>
-<details class=explainer><summary>How matching works</summary>
-Scores compare your target titles, skills, seniority, work setup, contract, location and pay against listing text. Missing details get partial credit. Pay estimates assume 2,080 hours per year. Confirm eligibility and pay with the employer. Use commas between skills, roles and exclusion phrases. The latest feed is a sample refreshed hourly. Saved jobs leave this list. Ask your assistant to watch a company on Greenhouse, Ashby or Lever. Refresh to include new boards. Skipped links stay hidden until restored. A possible repost shares a company, role and location with another link.</details></div>
-<div class="aiBar flex"><button class="btn primary" id=compareAll>Compare with CV</button><span id=aiProgress role=status></span><button id=aiStop hidden>Stop</button><button id=aiInfo class=push>How it works</button></div>
-<div id=openings></div><button class=btn id=showMore hidden>Show more jobs</button>
-</section>
-<div id=start hidden><strong>Start tracking your search</strong><span>Add a role or import a Job Desk export.</span><button id=newJob class="btn primary">Add job</button></div><div id=dashboard></div><div id=workspace hidden><div class=tools><div class="switch flex"><button id=kanban class=active><span data-i=board></span>Board</button><button id=list><span data-i=list></span>List</button></div>
+<div id=start hidden><strong>Start tracking your search</strong><span>Ask your assistant to find jobs, add a role or import a Job Desk export.</span><button id=newJob class="btn primary">Add job</button></div><div id=dashboard></div><div id=workspace hidden><div class=tools><div class="switch flex"><button id=kanban class=active><span data-i=board></span>Board</button><button id=list><span data-i=list></span>List</button></div>
 <div class="search flex push"><span data-i=search></span><input id=q type=search aria-label="Search jobs" placeholder="Company, role, city or skill"></div>
 <button id=fav class=btn title="Show starred jobs" aria-label="Show starred jobs"><span data-i=star></span><span class=hideSmall>Starred</span></button>
 <button class=btn id=filters aria-expanded=false aria-controls=options>Filters ▾</button>
@@ -107,7 +85,6 @@ Scores compare your target titles, skills, seniority, work setup, contract, loca
 </form></dialog>
 <dialog id=evidence aria-labelledby=evidenceTitle><div class="flex evidenceHead"><h3 id=evidenceTitle>CV comparison</h3><button class="btn push" id=evidenceClose>Close</button></div><div id=evidenceContent></div></dialog>
 <script src="/app.js"></script><script src="/evidence.js"></script>
-<script type=module src="/discover.js"></script>
 <script src="/currency.js"></script>
 <script src="/dashboard.js"></script>
 <script src="/drawer.js"></script>

@@ -154,3 +154,80 @@ test('employer boards use fixed hosts, isolate failures, omit unlisted roles and
   assert.equal(urls.length, 1)
   assert.ok(urls[0].startsWith('https://himalayas.app/'))
 })
+
+test('additional feeds map public links, suppress invalid URLs and reuse the Remotive cache', async () => {
+  const calls = [],
+    now = new Date().toISOString()
+  let cache
+  const disk = {
+    cached: () => cache,
+    cache: (_, v) => {
+      cache = v
+    },
+  }
+  const get = async (u) => {
+    calls.push(u)
+    if (u.includes('jobicy.com'))
+      return {
+        jobs: [
+          {
+            url: 'https://jobicy.com/jobs/test',
+            jobTitle: 'Editor',
+            companyName: 'Studio',
+            pubDate: now,
+          },
+        ],
+      }
+    if (u.includes('remoteok.com'))
+      return [
+        { legal: 'Example' },
+        {
+          url: 'https://remoteok.com/remote-jobs/test',
+          company: 'Studio',
+          position: 'Editor',
+          date: now,
+        },
+      ]
+    if (u.includes('remotive.com'))
+      return {
+        jobs: [
+          {
+            url: 'https://remotive.com/remote-jobs/test',
+            company_name: 'Studio',
+            title: 'Editor',
+            publication_date: now,
+          },
+          {
+            url: 'https://fake.example/other',
+            company_name: 'Studio',
+            title: 'Other',
+            publication_date: now,
+          },
+        ],
+      }
+    return {
+      content: [
+        {
+          id: '123',
+          name: 'Editor',
+          location: { city: 'Berlin', hybrid: true },
+        },
+      ],
+      totalFound: 3,
+    }
+  }
+  const feed = await discovery(get, disk)(
+    '',
+    [{ provider: 'SmartRecruiters', slug: 'demo', company: 'Studio' }],
+    ['Jobicy', 'Remote OK', 'Remotive'],
+  )
+  assert.deepEqual(
+    feed.jobs.map((j) => j.source),
+    ['Jobicy', 'Remote OK', 'Remotive', 'SmartRecruiters'],
+  )
+  assert.equal(feed.jobs[3].url, 'https://jobs.smartrecruiters.com/demo/123')
+  assert.equal(feed.sources[3].partial, true)
+  assert.equal(feed.jobs[3].mode, 'Hybrid')
+  await discovery(get, disk)('', [], ['Remotive'])
+  assert.equal(calls.length, 4)
+})

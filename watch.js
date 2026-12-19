@@ -1,3 +1,4 @@
+import { sourceStore } from './sources.js'
 import { listingKey } from './web/match.js'
 
 // Only a single board identifier is ever interpolated into a provider URL.
@@ -14,6 +15,12 @@ export function boardURL(board) {
       )
     case 'Ashby':
       return 'https://api.ashbyhq.com/posting-api/job-board/' + id
+    case 'SmartRecruiters':
+      return (
+        'https://api.smartrecruiters.com/v1/companies/' +
+        id +
+        '/postings?limit=100'
+      )
     case 'Lever':
       return 'https://api.lever.co/v0/postings/' + id + '?mode=json'
     default:
@@ -44,6 +51,7 @@ export function discoveryStore(db) {
     'INSERT INTO sightings(key,signature,seen) VALUES(?,?,?) ON CONFLICT(key) DO UPDATE SET seen=excluded.seen,signature=excluded.signature',
   )
   return {
+    ...sourceStore(db),
     boards,
     watch(input) {
       if (!input.action) return boards()
@@ -60,13 +68,9 @@ export function discoveryStore(db) {
         company.trim() &&
         company.length <= 80
       ) {
-        const result = db
-          .prepare(
-            'INSERT INTO boards SELECT ?,?,? WHERE (SELECT count(*) FROM boards)<8 OR EXISTS(SELECT 1 FROM boards WHERE provider=? AND slug=?) ON CONFLICT(provider,slug) DO UPDATE SET company=excluded.company',
-          )
-          .run(provider, slug, company.trim(), provider, slug)
-        if (!result.changes)
-          throw Error('Watch up to eight boards. Remove one first.')
+        db.prepare(
+          'INSERT INTO boards VALUES(?,?,?) ON CONFLICT(provider,slug) DO UPDATE SET company=excluded.company',
+        ).run(provider, slug, company.trim())
       } else throw Error('Specify add with a company name or remove.')
       return boards()
     },

@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { setTimeout as wait } from 'node:timers/promises'
 import { openStore } from './storage.js'
+import { webFeed } from './sources.js'
 import { discovery } from './feeds.js'
 import { dataHome } from './data-home.js'
 import { listingKey, assess, containsKeywords } from './web/match.js'
@@ -117,7 +118,11 @@ export function add(store, input) {
     job: summary(store.list().find((j) => !all.some((old) => old.id === j.id))),
   }
 }
-export async function search(store, input, load = discovery()) {
+export async function search(
+  store,
+  input,
+  load = discovery(undefined, store.discovery),
+) {
   const query = input.q ?? ''
   if (typeof query !== 'string' || query.length > 100) fail('Invalid keywords')
   if (
@@ -126,10 +131,15 @@ export async function search(store, input, load = discovery()) {
   )
     fail('Choose a publication window from 1 to 365 days.')
   const cutoff = input.days ? Date.now() - input.days * 86400000 : 0
-  const feed = store.discovery.scan(
-    await load(query.trim(), store.discovery.boards()),
-  )
   const p = store.profile.read()
+  const plan = store.discovery.sources({}, p.revision)
+  if (input.webResults !== undefined && query.trim())
+    fail('Submit web findings separately from keyword searches.')
+  const feed = store.discovery.scan(
+    input.webResults !== undefined
+      ? webFeed(input.webResults)
+      : await load(query.trim(), store.discovery.boards(), plan.feeds),
+  )
   const keys = new Set(
     store.list().flatMap((j) => [listingKey(j.url), listingKey(j.apply)]),
   )
@@ -183,6 +193,11 @@ export async function search(store, input, load = discovery()) {
   )
   return {
     sources: feed.sources,
+    webSearch: {
+      enabled: plan.web,
+      sites: plan.sites,
+      profileChanged: plan.profileChanged,
+    },
     untracked: candidates.length,
     candidates: candidates.slice(0, limit),
   }
@@ -257,6 +272,8 @@ export async function run(store, command, input) {
       const saved = store.profile.save(data)
       return { configured: true, revision: saved.revision, hasCv: saved.hasCv }
     }
+    case 'sources':
+      return store.discovery.sources(input, p.revision)
     case 'boards':
       return store.discovery.watch(input)
     case 'skip':
@@ -308,7 +325,7 @@ export async function run(store, command, input) {
       return record(store, input)
     default:
       fail(
-        'Use start, status, audit, career, configure, profile, boards, skip, search, compare, find, queue, add or update. Supply JSON on stdin.',
+        'Use start, status, audit, career, configure, profile, sources, boards, skip, search, compare, find, queue, add or update. Supply JSON on stdin.',
       )
   }
 }

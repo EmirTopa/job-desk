@@ -289,17 +289,15 @@ function render() {
       b.dataset.label + ' ' + jobs.filter((j) => scope(j.s) === i).length
   })
   $('workspace').hidden = page !== 'board'
-  $('dashboard').hidden = page === 'board' || page === 'discover'
-  $('discover').hidden = page !== 'discover'
-  $('start').hidden = page === 'discover' || jobs.length > 0
+  $('dashboard').hidden = page === 'board'
+  $('start').hidden = jobs.length > 0
   for (const b of document.querySelectorAll('[data-page]')) {
     b.classList.toggle('active', page === b.dataset.page)
     b.setAttribute('aria-pressed', page === b.dataset.page)
   }
   if (page !== 'board') {
     board.replaceChildren()
-    if (page === 'discover') window.renderDiscovery?.()
-    else renderDashboard()
+    renderDashboard()
     return
   }
   document.querySelector('h1').textContent = [

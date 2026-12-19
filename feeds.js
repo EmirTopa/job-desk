@@ -195,6 +195,75 @@ export function companyJob(row, board, now = Date.now()) {
       : {}),
   }
 }
+const remoteEndpoints = new Map([
+  ['Jobicy', 'https://jobicy.com/api/v2/remote-jobs?count=50'],
+  ['Remote OK', 'https://remoteok.com/api'],
+  ['Remotive', 'https://remotive.com/api/remote-jobs?limit=100'],
+])
+function remoteJob(row, source) {
+  const jobicy = source === 'Jobicy',
+    ok = source === 'Remote OK'
+  const url = link(
+    row.url,
+    jobicy ? 'jobicy.com' : ok ? 'remoteok.com' : 'remotive.com',
+  )
+  const c = plain(row.companyName || row.company || row.company_name, 120)
+  const r = plain(row.jobTitle || row.position || row.title, 220)
+  const rawDate = row.pubDate || row.date || row.publication_date
+  const published = Date.parse(
+    /T\d\d:\d\d:\d\d$/.test(rawDate) ? rawDate + 'Z' : rawDate,
+  )
+  const expires = Date.parse(row.expiryDate) || 0
+  if (
+    !url ||
+    !c ||
+    !r ||
+    !published ||
+    published > Date.now() + 86400000 ||
+    (expires && expires <= Date.now())
+  )
+    return
+  return {
+    source,
+    c,
+    r,
+    url,
+    published,
+    expires,
+    mode: 'Remote',
+    place: plain(
+      row.jobGeo || row.location || row.candidate_required_location,
+      200,
+    ),
+    kind: plain(row.jobType || row.job_type, 80).replaceAll('_', ' '),
+    tags: plain(row.jobIndustry || row.tags || row.category, 500),
+    levels: strings(row.jobLevel),
+    zones: [],
+    description: plain(row.jobDescription || row.description || row.jobExcerpt),
+    pay: plain(row.salary, 120),
+  }
+}
+function smartJob(row, board) {
+  if (!/^\d+$/.test(String(row.id)) || !row.name) return
+  const loc = row.location || {}
+  const published = Date.parse(row.releasedDate) || 0
+  if (published > Date.now() + 86400000) return
+  return {
+    source: board.provider,
+    c: board.company,
+    r: plain(row.name, 220),
+    url: 'https://jobs.smartrecruiters.com/' + board.slug + '/' + row.id,
+    place: plain(loc.fullLocation || loc.city, 200),
+    mode: loc.hybrid ? 'Hybrid' : loc.remote ? 'Remote' : '',
+    published,
+    expires: 0,
+    kind: plain(row.typeOfEmployment?.label, 80),
+    description: '',
+    tags: plain(row.department?.label, 120),
+    levels: [],
+    zones: [],
+  }
+}
 async function get(url, signal) {
   const response = await fetch(url, {
     signal,
@@ -211,22 +280,44 @@ async function get(url, signal) {
   }
   return JSON.parse(Buffer.concat(chunks).toString())
 }
-export function discovery(request = get) {
+export function discovery(request = get, disk) {
   const cache = new Map(),
     pending = new Map()
   async function collect(source, q, board) {
     const rows = [],
       signal = AbortSignal.timeout(12000)
+    if (remoteEndpoints.has(source)) {
+      const data = await request(remoteEndpoints.get(source), signal)
+      const items = source === 'Remote OK' ? data : data.jobs
+      if (!Array.isArray(items)) throw Error('Invalid feed')
+      return {
+        rows: items
+          .filter(Boolean)
+          .map((item) => remoteJob(item, source))
+          .filter(Boolean),
+      }
+    }
     if (board) {
       const data = await request(boardURL(board), signal)
-      const items = source === 'Lever' ? data : data.jobs
+      const items =
+        source === 'SmartRecruiters'
+          ? data.content
+          : source === 'Lever'
+            ? data
+            : data.jobs
       if (!Array.isArray(items)) throw Error('Invalid board')
       for (const item of items) {
         if (!item) continue
-        const j = companyJob(item, board)
+        const j =
+          source === 'SmartRecruiters'
+            ? smartJob(item, board)
+            : companyJob(item, board)
         if (j) rows.push(j)
       }
-      return { rows, partial: rows.length !== items.length }
+      return {
+        rows,
+        partial: rows.length !== items.length || data.totalFound > items.length,
+      }
     }
     let url = 'https://www.arbeitnow.com/api/job-board-api'
     if (source === 'Himalayas')
@@ -264,10 +355,15 @@ export function discovery(request = get) {
       previous = cache.get(key)
     if (previous && Date.now() - previous.time < hour) return previous
     if (pending.has(key)) return pending.get(key)
+    if (source === 'Remotive' && disk) {
+      const stored = disk.cached(source)
+      if (stored) return stored
+    }
     const task = collect(source, q, board)
       .then((data) => {
         const entry = { ...data, source, time: Date.now() }
         if (cache.size >= 12) cache.delete(cache.keys().next().value)
+        if (source === 'Remotive' && disk) disk.cache(source, entry)
         cache.set(key, entry)
         return entry
       })
@@ -280,16 +376,14 @@ export function discovery(request = get) {
     pending.set(key, task)
     return task
   }
-  return async (q = '', boards = []) => {
+  return async (q = '', boards = [], selected = ['Himalayas', 'Arbeitnow']) => {
     const feeds = await Promise.all(
-      (q ? ['Himalayas'] : ['Himalayas', 'Arbeitnow']).map((source) =>
-        load(source, q),
-      ),
+      (q ? ['Himalayas'] : selected).map((source) => load(source, q)),
     )
-    if (!q)
+    for (let i = 0; !q && i < boards.length; i += 4)
       feeds.push(
         ...(await Promise.all(
-          boards.map(async (board) => ({
+          boards.slice(i, i + 4).map(async (board) => ({
             ...(await load(board.provider, '', board)),
             company: board.company,
           })),

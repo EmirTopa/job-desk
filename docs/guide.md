@@ -46,13 +46,13 @@ Attach a PDF up to 5 MB. Local résumé checks and CV comparisons can extract te
 
 GET /api/profile returns profile metadata and a revision. PUT /api/profile replaces the profile using its current revision (0 on first save). Omit cv to retain the existing file, send a base64 PDF to replace it or null to remove it. GET /api/profile/cv downloads the PDF. These endpoints require the same local client header as the job API.
 
-## Discover jobs
+## Finding jobs in chat
 
-Open Discover to request the latest public sample from [Himalayas](https://himalayas.app/api) and [Arbeitnow](https://www.arbeitnow.com/blog/job-board-api). This requests up to three 20-job remote pages and up to three Arbeitnow pages, plus watched company boards. Search Himalayas submits only your typed keywords for one search page. The other search field filters the loaded jobs locally. No CV, profile or application records are sent to either site. The server keeps feeds and queries in memory for an hour, with a fallback up to 24 hours if a source fails. Refresh reuses this cache. Check the source listing before applying. Review the providers’ usage terms before commercial deployment.
+Ask your assistant to pick sources based on your profession, location and work preferences. Review the mix before it saves your choices. The [assistant guide](../ASSISTANT.md) explains the sources command and how to change your plan. The dashboard shows saved jobs. Its search field filters your own records.
 
-The browser ranks listings locally. Use comma-separated roles, skills, regions and exclusion phrases. Exclusions hide matching listings unless Show excluded is enabled. The score normalises available preferences, weighting title overlap (40), skill overlap up to four skills (25), location (16), pay (15), seniority (12), work setup (12) and employment type (8). Unknown conditions receive partial credit. Titles fall back to the professional headline, and regions to your location. This is a preference score, not a hiring probability. Work authorisation, sponsorship, regional restrictions and net pay require confirmation. The preference score is independent of the optional CV comparison.
+An unconfigured search uses [Himalayas](https://himalayas.app/api) and [Arbeitnow](https://www.arbeitnow.com/blog/job-board-api). Additional feeds include [Jobicy](https://jobicy.com/jobs-rss-feed), [Remote OK](https://remoteok.com/api) and [Remotive](https://github.com/remotive-com/remote-jobs-api). Samples are limited and may be delayed. Remotive listings are delayed by 24 hours. Job Desk caches its public feed in SQLite for six hours and replaces expired data on the next request. No profile is sent to these feeds. Explicit keyword queries go to Himalayas only.
 
-Review and To apply save an individual role to the corresponding board column, with its source, description and current score. Job exports include these saved details. Discover suppresses tracked URLs across all stages and ignores common tracking parameters. Cross-postings with unrelated links may still appear. No applications are submitted.
+General searches use the assistant’s own web tools when available and approved. Preferred domains help focus those searches. A web-only plan requires an assistant with browsing access. Local checks apply saved exclusions, match preferences and suppress tracked or skipped URLs. A score is a guide to review, never a hiring prediction.
 
 ## Local AI matching
 
@@ -66,7 +66,7 @@ npm start
 
 Setup checks SHA-256 hashes and stores the pinned model in `~/.job-desk-models` outside the checkout. Inference runs locally on the CPU in a worker with remote model downloads disabled. No AI subscription or separate inference server is required.
 
-Select **Compare with CV** on a listing or saved job, or compare the filtered results in Discover. Batch comparisons process four roles at a time. Stop finishes the current group. CV relevance orders compared jobs by the share of selected statements with supporting text. The original preference score and exclusions stay in effect. Comparison evidence is private and excluded from job exports.
+Select **Compare with CV** in a saved job to check which requirements have supporting evidence. Comparison evidence stays out of job exports.
 
 Job Desk compares up to ten selected English listing passages with up to 80 CV passages from the first 12 pages, 24 experience passages, skills and headline. It uses cosine similarity between sentence embeddings. A shared skill category adds 0.09 for pairs with similarity of at least 0.25. A pair needs 0.39 to count. Each passage can support one statement. The panel shows up to three examples with their sources. A title-only comparison has no ranking weight. These are heuristic similarities, not proof of qualifications or estimates of hiring odds. Check all dates, tools, credentials and requirements yourself. Saved jobs use their skill tags and notes, so include the role description there.
 
@@ -76,8 +76,8 @@ To exercise the installed model in the test suite, set `JOB_DESK_TEST_AI=1` and 
 
 ### Follow companies and skip openings
 
-Tell your assistant “Watch these companies for new openings” and give names or public careers links. It can save up to eight verified public boards from [Greenhouse](https://developers.greenhouse.io/job-board.html), [Lever](https://github.com/lever/postings-api) and [Ashby](https://developers.ashbyhq.com/docs/public-job-posting-api). No companies are preselected. Refresh Discover to include them in the latest feed. Employer sites receive requests for their public board, without your keywords or profile. Other sites require an assistant with web access.
+Give your assistant public employer links to watch on Greenhouse, Lever, Ashby or SmartRecruiters. Scans process up to four boards concurrently. SmartRecruiters returns a sample of up to 100 titles and locations per board. Check the full posting before applying.
 
-Skip hides a listing across the dashboard and assistant. Select Skipped to restore it while it is still in the feed. First seen means the first scan of a link across both interfaces, even if you never opened it. Last 7 days uses published dates where available. Possible reposts share a company, title and location with another URL. Check them before applying. Missing listings never change application status.
+Ask the assistant to skip or restore a listing by its URL. Possible reposts share a company, title and location. Missing listings never change application status.
 
 The local database keeps normalised public listing keys and role signatures for 90 days after the last sighting. Skips and watched companies persist until you change them. Search terms and full job descriptions are not stored in this history.
