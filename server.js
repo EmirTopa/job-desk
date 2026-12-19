@@ -23,6 +23,8 @@ const files = new Map(
     'profile.css',
     'evidence.js',
     'evidence.css',
+    'dark.css',
+    'theme.js',
   ].map((name) => [
     name === 'index.html' ? '/' : '/' + name,
     {

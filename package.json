@@ -9,7 +9,8 @@
   "scripts": {
     "start": "node server.js",
     "setup:ai": "node model.js",
-    "test": "node --test test/storage.test.js test/discovery.test.js test/semantic.test.js test/assistant.test.js",
+    "build:dark": "node scripts/build-dark-css.js",
+    "test": "node --test test/storage.test.js test/discovery.test.js test/semantic.test.js test/assistant.test.js test/theme.test.js",
     "check": "node scripts/check.js && prettier --check \"**/*.js\""
   },
   "dependencies": {
