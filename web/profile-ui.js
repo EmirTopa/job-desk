@@ -37,10 +37,7 @@ function updateProfile(data) {
 }
 async function syncProfile(revision) {
   if (savingProfile || profile.revision >= revision) return
-  if (
-    profileDialog.open &&
-    (profileEdited || pendingCv !== undefined)
-  ) {
+  if (profileDialog.open && (profileEdited || pendingCv !== undefined)) {
     $('profileError').textContent =
       'Profile changed elsewhere. Your edits are still here. Copy them before closing and reopening the latest profile.'
     return
