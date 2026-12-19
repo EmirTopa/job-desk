@@ -93,6 +93,16 @@ export function webFeed(items) {
   const jobs = items
     .map((item) => {
       const u = new URL(item.url)
+      const application = item.apply ? new URL(item.apply) : null
+      if (
+        application &&
+        (application.protocol !== 'https:' ||
+          application.username ||
+          application.password ||
+          !application.hostname.includes('.') ||
+          application.href.length > 2048)
+      )
+        throw Error('Provide a public HTTPS application link.')
       if (
         u.protocol !== 'https:' ||
         u.username ||
@@ -117,6 +127,7 @@ export function webFeed(items) {
         throw Error('Check company, role and dates.')
       return {
         url: u.href,
+        apply: application?.href || '',
         source: u.hostname,
         c,
         r,

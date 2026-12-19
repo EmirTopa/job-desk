@@ -69,6 +69,8 @@ Ask in chat or schedule a search. Your assistant can scan **Himalayas, Arbeitnow
 
 Your assistant can save promising roles to **Review**. Use the dashboard to compare, track and update your applications.
 
+**Apply directly.** Job cards open the employer’s application page when your assistant can verify it. The original listing stays available in the job details and serves as the fallback. Opening a link never submits an application.
+
 ## Daily search
 
 During setup, your assistant asks whether to create a daily search. You can also start one later by saying this in chat.

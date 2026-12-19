@@ -323,3 +323,55 @@ test('more than eight verified boards can be watched', async (t) => {
     })
   assert.equal(store.discovery.boards().length, 9)
 })
+
+test('application destinations survive search, add and link-only updates without duplicates', async (t) => {
+  const { store, board } = fixture(t)
+  const apply = 'https://careers.example.org/apply/123'
+  const listing = { ...role, apply }
+  const results = await search(store, { webResults: [listing] })
+  assert.equal(results.candidates[0].apply, apply)
+  const saved = add(store, listing).job
+  assert.equal(saved.apply, apply)
+  assert.equal(saved.url, role.url)
+  assert.equal((await run(store, 'find', { url: apply }))[0].id, saved.id)
+  const second = {
+    ...listing,
+    url: 'https://other.example.org/123',
+    r: 'New title',
+    apply: apply + '?utm_source=copy',
+  }
+  assert.equal((await search(store, { webResults: [second] })).untracked, 0)
+  assert.equal(add(store, second).changed, false)
+  const before = board.list()[0]
+  const fresh = apply + '/new'
+  const change = record(store, {
+    id: saved.id,
+    revision: saved.revision,
+    s: saved.s,
+    apply: fresh,
+  })
+  assert.equal(change.job.apply, fresh)
+  assert.equal(change.job.url, role.url)
+  assert.deepEqual(board.list()[0].history, before.history)
+  assert.equal(board.list()[0].date, before.date)
+  assert.throws(
+    () => board.write({ ...second, apply: fresh }),
+    /already tracked/,
+  )
+  assert.throws(
+    () =>
+      record(store, {
+        id: saved.id,
+        revision: change.job.revision,
+        s: saved.s,
+        apply: 'https://user:pw@example.org/apply',
+      }),
+    /credentials/,
+  )
+  assert.equal(board.list()[0].apply, fresh)
+  await assert.rejects(
+    search(store, {
+      webResults: [{ ...listing, apply: 'javascript:void(0)' }],
+    }),
+  )
+})

@@ -222,6 +222,7 @@ function card(j) {
             ].includes(j.s)
           ? ''
           : j.s
+  const destination = valid(j.apply) ? j.apply : j.url
   const where = expanded ? '' : locationLabel(j)
   const time = j.follow
     ? 'Due ' + short(j.follow)
@@ -287,10 +288,12 @@ function card(j) {
     '">' +
     esc(time) +
     '</time>' +
-    (valid(j.url)
+    (valid(destination)
       ? '<a target=_blank rel=noreferrer href="' +
-        esc(j.url) +
-        '" title="Open listing">' +
+        esc(destination) +
+        (valid(j.apply)
+          ? '" title="Open application">'
+          : '" title="Open listing">') +
         icon('link') +
         '</a>'
       : '<button aria-label="Edit job" class=editJob>' +
