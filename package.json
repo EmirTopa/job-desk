@@ -13,7 +13,7 @@
     "check": "node scripts/check.js && prettier --check \"**/*.js\""
   },
   "dependencies": {
-    "@huggingface/transformers": "3.8.1",
+    "@huggingface/transformers": "4.3.2",
     "unpdf": "3.1.0"
   },
   "license": "MIT",
