@@ -92,3 +92,7 @@ See the [user guide](docs/guide.md) for backups, recovery, scoring, imports and 
 Run `npm ci --ignore-scripts` and `npm test`. To include the model test after setup, set `JOB_DESK_TEST_AI=1`. Use a temporary `JOB_DESK_HOME` outside the checkout for manual tests. Use fictional examples in screenshots and issues.
 
 [Assistant commands](ASSISTANT.md) · [Onboarding](START.md) · [Report an issue](https://github.com/EmirTopa/job-desk/issues) · [MIT](LICENSE)
+
+## Contributing
+
+See the [contribution guide](CONTRIBUTING.md) for local checks and pull requests. [Report security issues privately](SECURITY.md).
