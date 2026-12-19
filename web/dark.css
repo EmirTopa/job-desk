@@ -455,6 +455,23 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
 }
+:root[data-theme='dark'] :is(input, textarea)::placeholder {
+  color: #a4a9bb;
+  opacity: 1;
+}
+:root[data-theme='dark'] :is(.search, input, select, textarea) {
+  border-color: #72778b;
+}
+:root[data-theme='dark'] .search:focus-within,
+:root[data-theme='dark'] :focus-visible {
+  outline-color: #b6a6ff;
+}
+:root[data-theme='dark'] #views .active {
+  border-color: #b6a6ff;
+}
+:root[data-theme='dark'] .lane .collapse::after {
+  color: currentColor;
+}
 :root[data-theme='dark'] .lane,
 :root[data-theme='dark'] .lane h2 {
   background: color-mix(in srgb, var(--wash) 9%, #15161f) !important;

@@ -137,6 +137,23 @@ function convert(rule) {
 const manual = `${scope} {
   color-scheme: dark;
 }
+${scope} :is(input, textarea)::placeholder {
+  color: #a4a9bb;
+  opacity: 1;
+}
+${scope} :is(.search, input, select, textarea) {
+  border-color: #72778b;
+}
+${scope} .search:focus-within,
+${scope} :focus-visible {
+  outline-color: #b6a6ff;
+}
+${scope} #views .active {
+  border-color: #b6a6ff;
+}
+${scope} .lane .collapse::after {
+  color: currentColor;
+}
 ${scope} .lane,
 ${scope} .lane h2 {
   background: color-mix(in srgb, var(--wash) 9%, #15161f) !important;
