@@ -108,3 +108,11 @@ Run `npm ci --ignore-scripts` and `npm test`. To include the model test after se
 ## Contributing
 
 See the [contribution guide](CONTRIBUTING.md) for local checks and pull requests. [Report security issues privately](SECURITY.md).
+
+## Reviewing your search
+
+Run `npm run demo` for a temporary workspace with fictional data. Open the printed local URL. Each launch starts clean. Leave your own data out of this demo.
+
+The dashboard shows remaining setup decisions and the last recorded daily search check. Open **Review queue** to reorder, defer or skip roles. Use **Interview rounds** to record invitations, reschedules and outcomes. **Compare employers** and **Compare pay** show saved research and side-by-side pay scenarios. **Private library** shows your career evidence, résumé versions and approved answers.
+
+Ask your assistant to update research, agreement targets or library entries. See [Private workflows](docs/private-workflows.md) for command examples, permissions and backup scope. For the optional isolated Chrome smoke test, make puppeteer-core available to Node, set CHROME_PATH to the Chrome executable and run `node scripts/verify-workflows.js`. It uses temporary fictional records.

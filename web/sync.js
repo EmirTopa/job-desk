@@ -15,6 +15,7 @@ function accept(state) {
   if (state.version < version) return
   version = state.version
   jobs = state.jobs
+  tools.update(state)
   $('warning').textContent = ''
   $('importBtn').hidden = jobs.length > 0
   $('start').hidden = jobs.length > 0
@@ -24,7 +25,11 @@ async function sync() {
   if (writing || document.hidden || drag || modal.open || kit.open) return
   try {
     const current = await api('version')
-    if (current.version !== version) {
+    if (
+      current.version !== version ||
+      current.profileRevision !== profile.revision ||
+      current.plan !== tools.plan()
+    ) {
       const state = await api('jobs')
       if (!writing && !modal.open && !kit.open && !drag) accept(state)
     } else $('warning').textContent = ''

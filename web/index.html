@@ -13,7 +13,8 @@
 <g fill=none stroke="#53477f" stroke-width="2.4" stroke-linecap="round"><path d="M606 50q9-1 14 6q4-8 12-9m28 21q5 0 9 4q2-5 8-7m-95 11q6-1 10 4q3-5 8-6"/></g>
 <path fill="url(#mist)" d="M0 0h1000v220H0z"/></svg>
 <small id=today></small><h1>Application board</h1><div class="flex stats" id=stats></div></div>
-<div id=start hidden><strong>Start tracking your search</strong><span>Ask your assistant to find jobs, add a role or import a Job Desk export.</span><button id=newJob class="btn primary">Add job</button></div><div id=dashboard></div><div id=workspace hidden><div class=tools><div class="switch flex"><button id=kanban class=active><span data-i=board></span>Board</button><button id=list><span data-i=list></span>List</button></div>
+<div id=start hidden><strong>Start tracking your search</strong><span>Ask your assistant to find jobs, add a role or import a Job Desk export.</span><button id=newJob class="btn primary">Add job</button></div><section id=quick class=panel hidden><div id=progress></div><div id=actions></div></section>
+<dialog id=toolbox aria-labelledby=toolTitle><div class=panelHead><h2 id=toolTitle></h2><button id=closeTool class=btn>Close</button></div><div id=toolBody></div><p id=toolError role=alert></p></dialog><div id=dashboard></div><div id=workspace hidden><div class=tools><div class="switch flex"><button id=kanban class=active><span data-i=board></span>Board</button><button id=list><span data-i=list></span>List</button></div>
 <div class="search flex push"><span data-i=search></span><input id=q type=search aria-label="Search jobs" placeholder="Company, role, city or skill"></div>
 <button id=fav class=btn title="Show starred jobs" aria-label="Show starred jobs"><span data-i=star></span><span class=hideSmall>Starred</span></button>
 <button class=btn id=filters aria-expanded=false aria-controls=options>Filters ▾</button>
@@ -32,6 +33,7 @@
 <dialog id=editor><form id=edit><div class=flex><h3 id=heading></h3><button type=button class=push id=closeBtn aria-label=Close><span data-i=x></span></button></div>
 <div class=fields><label class=wide>Company<input required name=c maxlength=120 pattern=".*\S.*"></label><label class=wide>Role<input required name=r maxlength=220 pattern=".*\S.*"></label>
 <label>Status<select name=s></select></label><label>Compensation<input name=pay placeholder="e.g. €90–105k"></label>
+<label>Requisition ID<input name=requisition maxlength=120></label>
 <label>Location or hiring region<input name=place maxlength=90 placeholder="e.g. Berlin or Europe"></label>
 <label>Work setup<select name=mode><option value="">Unspecified</option><option>Remote</option><option>Hybrid</option><option>On-site</option></select></label>
 <label>Relocation package<select name=relocation><option value="">Not stated</option><option>Offered</option><option>Not offered</option></select></label>
@@ -89,5 +91,5 @@
 <script src="/currency.js"></script>
 <script src="/dashboard.js"></script>
 <script src="/drawer.js"></script>
-<script src="/profile-ui.js"></script><script src="/sync.js"></script>
+<script src="/profile-ui.js"></script><link rel=stylesheet href="/tools.css"><script src="/tools.js"></script><script src="/sync.js"></script>
 </html>

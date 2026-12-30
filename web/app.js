@@ -211,7 +211,9 @@ function card(j) {
     j.s === 'To apply'
       ? 'Priority ' + j.order
       : j.s === 'Review'
-        ? j.score
+        ? j.deferUntil > now()
+          ? 'Deferred to ' + short(j.deferUntil)
+          : j.score
         : [
               'Applied',
               'Interview',
@@ -327,6 +329,7 @@ function render() {
     b.textContent =
       b.dataset.label + ' ' + jobs.filter((j) => scope(j.s) === i).length
   })
+  $('quick').hidden = page === 'board'
   $('workspace').hidden = page !== 'board'
   $('dashboard').hidden = page === 'board'
   $('start').hidden = jobs.length > 0
@@ -416,6 +419,8 @@ function render() {
           )
         else if (sort === 'Oldest') group.sort((x, y) => -newest(x, y))
         else if (sort === 'Newest') group.sort(newest)
+        else if (a === 0)
+          group.sort((x, y) => tools.position(x) - tools.position(y))
         else if (a !== 1)
           group.sort(
             (x, y) => Number(!!due(y)) - Number(!!due(x)) || newest(x, y),

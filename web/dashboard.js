@@ -15,7 +15,7 @@ function jump(target) {
     render()
     if (target === 'due') toggleButton('due', true)
     else if (statuses.includes(target)) filter.value = target
-    $('sort').value = target === 'Review' ? 'Newest' : 'Priority'
+    $('sort').value = 'Priority'
     render()
   }
   window.scrollTo(0, 0)
@@ -84,38 +84,6 @@ function panel(title, symbol, content, link = '', target = '', style = '') {
   )
 }
 const empty = (text) => '<p class=quiet>' + text + '</p>'
-function callInfo(j) {
-  // A record date alone is not a scheduled meeting.
-  const note = j.watch || ''
-  const match = note.match(
-    /\b(\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b(?: (\d{4}))?[^\n]*?\d{1,2}:\d{2}/i,
-  )
-  let day = ''
-  if (match) {
-    const month =
-      'janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(match[2].toLowerCase()) /
-        3 +
-      1
-    let year = Number(match[3] || j.date.slice(0, 4))
-    if (!match[3] && month === 1 && j.date.slice(5, 7) === '12') year++
-    day =
-      year +
-      '-' +
-      String(month).padStart(2, '0') +
-      '-' +
-      match[1].padStart(2, '0')
-  }
-  const pending = /awaiting|arrange a time|to be confirmed/i.test(note)
-  const past = day ? day < now() : !pending && /outcome unconfirmed/i.test(j.n)
-  return {
-    j,
-    day,
-    group: past ? 2 : day ? 0 : 1,
-    text: past
-      ? 'Check outcome · ' + (day ? short(day) : short(j.date))
-      : note || 'Confirm interview details',
-  }
-}
 function callRow({ j, group, text }) {
   const prep = valid(j.prep)
     ? '<a class=prep target=_blank rel=noreferrer href="' +
@@ -238,8 +206,7 @@ function renderDashboard() {
     year: 'numeric',
   })
   const calls = jobs
-    .filter(interviewJob)
-    .map(callInfo)
+    .flatMap((j) => tools.calls(j))
     .sort((a, b) => a.group - b.group || a.day.localeCompare(b.day))
   const follow = jobs
     .filter((j) => scope(j.s) === 0 && due(j))
@@ -248,8 +215,8 @@ function renderDashboard() {
     .filter((j) => j.s === 'To apply')
     .sort((a, b) => Number(!!b.star) - Number(!!a.star) || a.order - b.order)
   const recent = jobs
-    .filter((j) => j.s === 'Review')
-    .sort((a, b) => b.date.localeCompare(a.date))
+    .filter((j) => j.s === 'Review' && (!j.deferUntil || j.deferUntil <= now()))
+    .sort((a, b) => tools.position(a) - tools.position(b))
   const metric = (n, label, target) =>
     '<span><button data-jump="' +
     target +
@@ -265,7 +232,13 @@ function renderDashboard() {
       calls.length +
       '</b> tracked</span>' +
       metric(todo.length, 'to apply', 'To apply')
-    desk.innerHTML = ['Upcoming', 'Awaiting confirmation', 'Check outcome']
+    desk.innerHTML = [
+      'Upcoming',
+      'Awaiting confirmation',
+      'Check outcome',
+      'Completed',
+      'Cancelled',
+    ]
       .map((title, i) => {
         const rows = calls.filter((c) => c.group === i)
         return panel(
@@ -321,7 +294,7 @@ function renderDashboard() {
     panel('Application activity', 'send', weekly(), '', '', 'activity') +
     panel('Pipeline', 'layers', pipeline(), '', '', 'pipeline') +
     panel(
-      'Latest to review',
+      'Review queue',
       'search',
       recent
         .slice(0, 4)

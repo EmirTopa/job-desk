@@ -155,7 +155,7 @@ function salary(j) {
   const p = parsePay(j.pay)
   if (!p) return 0
   const factor = /\/h|per hour/i.test(p.suffix)
-    ? 2080
+    ? 0 // Unknown annual hours. Compare explicit scenarios in Compare pay.
     : /\/mo|per month/i.test(p.suffix)
       ? 12
       : 1

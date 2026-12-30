@@ -6,7 +6,7 @@ import { mkdirSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 
-const statuses = [
+export const statuses = [
   'Review',
   'To apply',
   'Applied',
@@ -42,6 +42,8 @@ const fields = [
   'score',
   'prep',
   'relocation',
+  'requisition',
+  'deferUntil',
 ]
 // Empty means the listing does not say whether relocation support is offered.
 const relocations = ['', 'Offered', 'Not offered']
@@ -71,6 +73,8 @@ function validate(input) {
     if (job[k] && (!/^https?:\/\//i.test(job[k]) || !URL.canParse(job[k])))
       fail(400, 'Invalid link')
   }
+  if (job.deferUntil && !validDate(job.deferUntil))
+    fail(400, 'Invalid deferral')
   job.star = input.star === true
   job.direct = input.direct === true
   job.drafts = input.drafts ?? []
@@ -92,6 +96,7 @@ export function openStore(dir) {
   db.exec(`PRAGMA journal_mode=WAL; PRAGMA busy_timeout=4000;
     CREATE TABLE IF NOT EXISTS jobs (
       id TEXT PRIMARY KEY, revision INTEGER NOT NULL, body TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS notebook (section TEXT PRIMARY KEY, revision INTEGER NOT NULL, body TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS state (id INTEGER PRIMARY KEY, version INTEGER NOT NULL);
     INSERT OR IGNORE INTO state VALUES(1,0);
     CREATE TABLE IF NOT EXISTS identity (id INTEGER PRIMARY KEY, token TEXT NOT NULL);
@@ -107,6 +112,33 @@ export function openStore(dir) {
         id: row.id,
         revision: row.revision,
       }))
+  }
+  function readSection(section) {
+    const row = db
+      .prepare('SELECT * FROM notebook WHERE section=?')
+      .get(section)
+    return {
+      revision: row?.revision ?? 0,
+      data: row ? JSON.parse(row.body) : {},
+    }
+  }
+  function change(section, revision, update) {
+    snapshot()
+    db.exec('BEGIN IMMEDIATE')
+    try {
+      const current = readSection(section)
+      if (current.revision !== revision)
+        fail(409, 'Changed elsewhere. Read the latest section revision.')
+      const data = update(current.data)
+      db.prepare(
+        'INSERT INTO notebook VALUES(?,?,?) ON CONFLICT(section) DO UPDATE SET body=excluded.body,revision=excluded.revision',
+      ).run(section, revision + 1, JSON.stringify(data))
+      db.exec('UPDATE state SET version=version+1 WHERE id=1; COMMIT')
+      return { revision: revision + 1, data }
+    } catch (error) {
+      db.exec('ROLLBACK')
+      throw error
+    }
   }
   function snapshot(manual = false) {
     const file = join(
@@ -136,6 +168,7 @@ export function openStore(dir) {
           fail(409, 'Changed elsewhere. Reopen the job before saving.')
         const previous = old ? JSON.parse(old.body) : {}
         const job = validate({ date: day(), s: 'Review', ...previous, ...row })
+        if (previous.s !== job.s && previous.s) job.deferUntil = ''
         if (previous.s !== job.s && row.date === undefined) job.date = day()
         if (job.apply && job.apply !== previous.apply && !batch) {
           const destination = new URL(job.apply)
@@ -198,6 +231,8 @@ export function openStore(dir) {
   }
   return {
     list,
+    readSection,
+    change,
     write,
     version,
     snapshot,

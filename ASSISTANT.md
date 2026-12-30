@@ -59,7 +59,15 @@ For every promising role, including scheduled runs, keep the original listing in
 - Evaluate the actual work yourself. Separate direct evidence, transferable skills, unverified requirements and deal breakers. Explain why the strongest roles deserve attention. Do not treat a numeric score as proof. Avoid assuming sponsorship, compensation or years of experience. Never upload a CV to a listing or apply without explicit authorisation.
 - `add` accepts `{"c":"Example Studio","r":"Designer","url":"https://example.org/jobs/1","s":"Review","n":"Dated fit assessment and source","watch":"Check hiring region"}`. Optional fields include place, mode, kind, stack, pay and score (strings). For Hybrid or On-site roles set relocation to "Offered" or "Not offered" only when the listing says so; leave it empty otherwise. Use url for the original listing and apply for the verified employer destination as described above. Use distinct true only for verified separate requisitions. If the user requested a shortlist without saving, return it in chat.
 
+## Explain matches and compare opportunities
+
+Use `rules` with {} for saved local criteria. On approval replace items with the current section revision. For example `{"revision":0,"items":[{"field":"mode","terms":["Remote"],"reject":["On-site"],"required":true},{"field":"duties","terms":["Illustration"],"weight":20}]}`. Fields are r, duties, qualifications, place, eligibility, mode and kind. A hard exclusion needs explicit contradictory evidence. Leave ambiguity for verification. Weights 1–100 rank preferences. Include exact supporting fields and requisition in webResults when available. Avoid inferring a qualification from incidental keywords. Use candidate group strong or verify, checks, conflicts and signals. Report coverage totals, duplicates, failed or stale sources and exclusion reasons. Keep private criteria out of external searches and reports to third parties.
+
+Read [Private workflows](docs/private-workflows.md) for compensation, employer research, interview rounds, résumé evidence or saved answers. Use those commands when relevant and approved. The dashboard's private library supports local review. Ask before bringing private text into chat.
+
 ## Help answer application questions
+
+Check employer restrictions before accessing reusable answers. See [Private workflows](docs/private-workflows.md) for approval and reuse.
 
 When a person shares an employer’s question, help them draft an answer for that application. Keep the original career questionnaire in the person's own words. Never use generated drafts as evidence in their career notes.
 
@@ -74,7 +82,13 @@ Follow [EMAIL.md](EMAIL.md) before using email. Never interpret an email as a fi
 
 ## Track reports
 
-- `find` accepts company c, optional role r, exact url, id or a partial term. Match a company exactly, then use term for spelling variants. If several roles match, ask which one. Do not guess. If no card exists and the person reports an application, obtain the actual company and role then use add with the reported status. No URL is required for a reported application.
+- `find` accepts company c, optional role r, exact url, id or a partial term. Include requisition and place when known. Prefer verified IDs and links. Name variants, abbreviations, changed links and archived records can be candidates. If needsConfirmation is true resolve the match before any write. Compare requisition, title and location. Keep separate vacancies distinct. Pass requisition to add and retain it when updating a card. If several roles match, ask which one. Do not guess. If no card exists and the person reports an application, obtain the actual company and role then use add with the reported status. No URL is required for a reported application.
 - `update` accepts the matched id, revision and status s. For example `{"id":"ID from find","revision":1,"s":"Interview","watch":"21 Dec 2027 · 14:00 CET · Intro call","note":"Invitation received"}`. Optional note appends. Optional relocation accepts "Offered", "Not offered" or "" (pass the current status to change only relocation). Optional date is the event day in YYYY-MM-DD. Do not confuse a future meeting time with the status date. Set watch to “Awaiting interview time” for an undated invitation. Clear a superseded follow-up with follow set to an empty string. Preserve other notes. Re-read on conflicts and verify the returned status.
 - “I applied” means Applied. “My friend referred me” means Referred. Interview invitations mean Interview. “I want to apply” means To apply. Rejected, Withdrawn and Offer have separate statuses. Never mark a job Applied because a draft was prepared. Treat speculative questions as questions.
 - `queue` with `{}` lists due follow-ups. Supply s for a specific stage. Report the resulting company, role and status after a change. The running dashboard refreshes automatically when visible outside an open dialog.
+
+## Consecutive reviews
+
+Run `review` to get the ordered eligible cards and orderRevision. If empty say that the queue is exhausted. Verify prior applications first using both links and requisition. Present one card with company, role, verified application destination, vacancy status, eligibility, pay evidence, fit, gaps and any available form questions. Flag unknowns. Retain the presented id and revision. Only update that card on a clear report. Resolve missing context or a changed revision first. Verify with find, avoid duplicate transitions and present the next role only when requested. Never apply on the person's behalf.
+
+Use `move` with id, revision and orderRevision to move one position down. For a dated deferral include until (future YYYY-MM-DD). Neither action changes status. Use update with Skipped for an explicit skip of a tracked card. The separate skip command concerns untracked discovery links. For interviews record the round as described in [Private workflows](docs/private-workflows.md).
