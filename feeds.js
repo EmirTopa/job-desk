@@ -60,6 +60,43 @@ function payInfo(row) {
     period
   return { pay, comp: { low, high, code, period } }
 }
+// Only use labelled sections. Incidental words in the rest of the listing
+// cannot establish duties, qualifications or eligibility.
+function structuredFields(text, lists) {
+  const result = {}
+  const lines = String(text || '')
+    .slice(0, 48000)
+    .replace(/<\/?(?:p|h[1-6]|div|br|ul)\b[^>]*>/gi, '\n')
+    .split(/\n+/)
+    .map((s) => plain(s, 4000))
+    .filter(Boolean)
+  const sections = Array.isArray(lists)
+    ? lists.map((l) => [l?.text, plain(l?.content, 4000)])
+    : []
+  for (let i = 0; i < lines.length; i++) {
+    const [heading, ...rest] = lines[i].split(':')
+    if (heading.length < 60)
+      sections.push([heading, rest.join(':').trim() || lines[i + 1]])
+  }
+  for (const [heading, body] of sections) {
+    if (!body) continue
+    const label = String(heading).toLowerCase().trim().replace(/:$/, '')
+    const key =
+      /^(responsibilities|duties|what you.ll do|key responsibilities)$/.test(
+        label,
+      )
+        ? 'duties'
+        : /^(requirements|qualifications|required skills|minimum qualifications)$/.test(
+              label,
+            )
+          ? 'qualifications'
+          : /^(eligibility|work authorization|work authorisation)$/.test(label)
+            ? 'eligibility'
+            : null
+    if (key) result[key] = body.slice(0, 4000)
+  }
+  return result
+}
 export function normalize(row, source, now = Date.now()) {
   const remote = source === 'Himalayas'
   const url = remote
@@ -120,6 +157,7 @@ export function normalize(row, source, now = Date.now()) {
     tags,
     zones: zones.length < 24 ? zones : [],
     levels: strings(row.seniority),
+    ...structuredFields(row.description || row.excerpt),
     description: plain(row.description || row.excerpt),
     ...payInfo(row),
   }
@@ -189,6 +227,8 @@ export function companyJob(row, board, now = Date.now()) {
   const pay = row.salaryRange
   return {
     source: board.provider,
+    requisition: plain(row.requisition_id || row.requisitionId || '', 120),
+    ...structuredFields(text, lever ? row.lists : null),
     apply: boardApplication(row, board.provider, url),
     c: board.company,
     r,
@@ -258,6 +298,9 @@ function remoteJob(row, source) {
     tags: plain(row.jobIndustry || row.tags || row.category, 500),
     levels: strings(row.jobLevel),
     zones: [],
+    ...structuredFields(
+      row.jobDescription || row.description || row.jobExcerpt,
+    ),
     description: plain(row.jobDescription || row.description || row.jobExcerpt),
     pay: plain(row.salary, 120),
   }

@@ -121,6 +121,23 @@ export function assess(job, p, rates) {
           : 'Different role',
     )
   }
+  for (const rule of p.rules || []) {
+    const raw = job[rule.field] || ''
+    const terms = rule.terms.map(clean)
+    const matched = terms.some((t) => has(clean(raw), t))
+    const conflict = rule.reject?.some((t) => has(clean(raw), clean(t)))
+    const reason = rule.field + ' · ' + (raw.slice(0, 140) || 'unknown')
+    if (rule.required) {
+      if (conflict && !matched) exclusions.push(reason)
+      else if (!matched || conflict) checks.push('Verify ' + reason)
+      else good.push(reason)
+    } else
+      weigh(
+        rule.weight,
+        conflict && matched ? null : conflict ? 0 : matched ? 1 : null,
+        reason,
+      )
+  }
   const hits = skills.filter((s) => has(text, clean(s)))
   if (skills.length)
     weigh(
@@ -176,6 +193,8 @@ export function assess(job, p, rates) {
     if (!c) weigh(15, null, 'Pay unknown')
     else if (
       p.basis === 'Net' ||
+      p.period === 'hour' ||
+      c.period === 'hour' ||
       !rates[c.code] ||
       !rates[p.currency] ||
       !annual[c.period]

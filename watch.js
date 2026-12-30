@@ -92,6 +92,7 @@ export function discoveryStore(db) {
       const now = Date.now(),
         jobs = [],
         keys = new Set()
+      let duplicates = 0
       db.exec('BEGIN IMMEDIATE')
       try {
         db.prepare('DELETE FROM sightings WHERE seen<? AND skipped=0').run(
@@ -99,7 +100,11 @@ export function discoveryStore(db) {
         )
         for (const j of feed.jobs) {
           const key = listingKey(j.url)
-          if (!key || keys.has(key) || (j.expires && j.expires <= now)) continue
+          if (keys.has(key)) {
+            duplicates++
+            continue
+          }
+          if (!key || (j.expires && j.expires <= now)) continue
           keys.add(key)
           const old = existing.get(key)
           const sig = signature(j)
@@ -116,7 +121,7 @@ export function discoveryStore(db) {
         db.exec('ROLLBACK')
         throw e
       }
-      return { ...feed, jobs }
+      return { ...feed, jobs, duplicates }
     },
   }
 }

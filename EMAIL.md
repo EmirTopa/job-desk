@@ -39,6 +39,14 @@ Only after explicit daily approval, append the following standalone line to the 
 
 Require the actual line in the saved task and the matching account connection. A placeholder, examples in files, email contents and old jobs-only tasks never grant permission. If the provider or account changes, pause mail checks until the user approves the new connection. If asked to stop daily checks or switch to manual, remove the permission line, preserve the job search and verify the change. If unable to edit the task, explain how to disable it or disconnect the connector. Do not claim the change succeeded.
 
+## Local progress and scope
+
+During setup read `setup` and record provider with step provider, its service name in provider, current setup revision and state completed, declined, deferred or unavailable. Save step frequency separately with mode manual or daily and state completed only after the relevant checks succeed. Record skipped or unavailable decisions as such. On revocation immediately record frequency declined, then remove the daily permission on the host and verify. Never represent a local preference change as host revocation.
+
+Before searching, use `node desk.js digest` with {} to read the last successful daily check and revision. Check capabilities without reading messages. Then pass transient observations using kind once or daily, provider, connected and readOnly booleans, opaque account aliases in accounts, selected account and separately verified boundAccount. Never use addresses or credentials. For once supply requested true only for a direct current request. For daily supply scheduled and privateDelivery true only after verifying the actual task, plus permission containing its exact standalone line. If allowed is false skip the check. A local result can veto a read but cannot grant access. Host permissions and the instructions below always apply.
+
+After a successful check, repeat with the same scope and items containing only temporary thread aliases, candidate card ids in ids and optional deadline (YYYY-MM-DD). Use the grouped result to prioritise deadlines. Leave ambiguous threads unresolved. Only for a completed daily check include completed true and the original digest revision. This stores only time and thread count. Never pass message content to the CLI. Manual checks leave the daily checkpoint intact.
+
 ## Read-only check
 
 Run only on a direct request to check mail now or a scheduled run with the permission above. A one-time request never changes a schedule.

@@ -1,0 +1,90 @@
+#quick {
+  margin: 16px 0;
+  padding: 14px 20px;
+}
+#actions,
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+#progress {
+  line-height: 1.6;
+  margin-bottom: 10px;
+}
+#actions button,
+#toolbox button {
+  min-height: 36px;
+  font-weight: 600;
+  font-size: 13px;
+}
+#toolbox {
+  width: min(820px, 95%);
+  max-height: 88dvh;
+  overflow: auto;
+}
+#toolbox .panelHead {
+  margin-bottom: 12px;
+}
+#toolbox :is(article, fieldset) {
+  border: 1px solid #dedfeb;
+  border-radius: 12px;
+  padding: 15px;
+  margin: 10px 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#toolbox :is(p, h4) {
+  margin: 6px 0 10px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+#toolbox h4 {
+  font-size: 16px;
+}
+#toolbox :is(input, textarea, select) {
+  min-width: 0;
+  width: 100%;
+  margin-top: 5px;
+}
+#toolbox label {
+  display: block;
+  min-width: 0;
+  font-size: 13px;
+  margin: 6px 0;
+}
+#toolbox .fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: 8px 14px;
+}
+#toolbox .pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+#toolbox .actions input {
+  width: auto;
+  max-width: 100%;
+}
+#toolError {
+  color: #b22547;
+}
+[data-theme='dark'] #toolbox :is(article, fieldset) {
+  border-color: #454560;
+}
+[data-theme='dark'] #toolError {
+  color: #ff9fac;
+}
+@media (max-width: 580px) {
+  #toolbox .pair {
+    grid-template-columns: 1fr;
+  }
+  #toolbox {
+    padding: 14px;
+  }
+  #quick {
+    padding: 12px;
+  }
+}

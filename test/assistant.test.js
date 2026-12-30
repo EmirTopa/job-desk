@@ -39,7 +39,7 @@ test('chat can resume a partial profile without disclosing saved answers', async
   })
   const ready = await status()
   assert.equal(ready.setup.targetedSearchReady, true)
-  assert.equal(ready.setup.next, 'ready')
+  assert.equal(ready.setup.next, 'sources')
   assert.equal(JSON.stringify(ready).includes('Designer'), false)
   assert.equal(store.profile.read().name, 'Demo')
 })

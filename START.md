@@ -54,6 +54,14 @@ Example of a single decision when two timeframes appear in the notes
 
 After clarifications or an explicit skip, use only permitted evidence. Offer one meaningful edit at a time using the same picker. Let the user accept, keep the original or suggest their own wording. Wait after each edit. Give the full list only if requested. Compare the target against RESUME.md and propose the highest-impact changes first. Show the original wording, suggested wording, and the answer supporting it. Separate private constraints from publishable claims. Flag unsupported claims and missing facts. When skipped, explain the limits of the review. Ask for approval to create a revised copy in a separate turn after the review. Never overwrite their original or attach a replacement without approval.
 
+## Resuming decisions
+
+For returning profiles use `status.setup.pending` in order. `targetedSearchReady` means a search is possible. It says nothing about completed decisions. Respect the user's immediate request, offer to resume if appropriate and ask only the first pending question. Use existing source and board choices. A missing local schedule record means unknown. Check for an existing task with the authorised host before offering another one. Do not infer external permissions from a profile, task request or saved preference.
+
+Read `node desk.js setup` with {}. After each answer or verified outcome write a decision using its own latest revision, for example `{"revision":0,"step":"firstSearch","state":"deferred"}`. Use sources, boards, firstSearch, schedule, provider and frequency. Use completed for verified work or answered choices, deferred for later, declined for a refusal, unavailable for missing capabilities and pending to reopen a decision on request. Keep an interrupted answer pending. On conflict re-read before proceeding. Never prompt in unattended runs.
+
+Continue to schedule after deferring the first search. Continue to provider even if scheduling was declined. Follow EMAIL.md to save provider and frequency independently. A provider skip ends email setup. Show remaining decisions and any unavailable capabilities at handoff.
+
 ## 6. Save and start searching
 
 Continue with one missing preference per turn using the same picker where useful. Confirm the profile summary, including missing work setup, contract types, sponsorship, deal breakers and optional pay floor with currency, period and gross or net. Save approved answers with configure and the current revision. Use a brief confirmed experience summary for matching. Never copy the whole questionnaire into the profile. Ask before attaching a PDF. For optional local CPU matching run `npm run setup:ai` after dependency setup. Check status, run `node desk.js start` and share the board link. If detached processes are blocked, keep `npm start` running and verify the URL.

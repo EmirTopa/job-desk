@@ -1,3 +1,6 @@
+import { move, reviewState } from './desk.js'
+import { schedule, setup } from './setup.js'
+import { notebook } from './notebook.js'
 import { createServer } from 'node:http'
 import { readFileSync } from 'node:fs'
 import { dataHome } from './data-home.js'
@@ -16,6 +19,8 @@ const files = new Map(
     'style.css',
     'app.js',
     'sync.js',
+    'tools.js',
+    'tools.css',
     'dashboard.js',
     'currency.js',
     'drawer.js',
@@ -67,6 +72,7 @@ const server = createServer(async (req, res) => {
     if (req.url === '/api/version' && req.method === 'GET')
       return json(200, {
         version: store.version(),
+        plan: schedule(store).fingerprint,
         profileRevision: store.profile.revision(),
         workspace: store.workspace(),
       })
@@ -82,15 +88,27 @@ const server = createServer(async (req, res) => {
       return res.end(pdf)
     }
     const state = () =>
-      json(200, { version: store.version(), jobs: store.list() })
+      json(200, {
+        version: store.version(),
+        jobs: store.list(),
+        review: reviewState(store),
+        setup: setup(store),
+        schedule: schedule(store),
+        rounds: notebook(store, 'rounds', {}),
+        digest: store.readSection('digest').data,
+      })
     if (req.url === '/api/jobs' && req.method === 'GET') return state()
     const id = req.url.match(/^\/api\/jobs\/([a-f0-9-]{36})$/)?.[1]
     if (
       !(
         req.method === 'POST' &&
-        ['/api/jobs', '/api/import', '/api/backup', '/api/match'].includes(
-          req.url,
-        )
+        [
+          '/api/tools',
+          '/api/jobs',
+          '/api/import',
+          '/api/backup',
+          '/api/match',
+        ].includes(req.url)
       ) &&
       !(id && req.method === 'PATCH') &&
       !(req.url === '/api/profile' && req.method === 'PUT')
@@ -112,6 +130,53 @@ const server = createServer(async (req, res) => {
       return json(200, { ok: true })
     }
     const input = JSON.parse(body)
+    if (req.url === '/api/tools') {
+      const { command, args } = input
+      if (command === 'move') {
+        move(store, args)
+        return state()
+      }
+      if (
+        ![
+          'rounds',
+          'researchCompare',
+          'compensation',
+          'pay',
+          'prep',
+          'answers',
+          'evidence',
+          'resumes',
+        ].includes(command) ||
+        !args ||
+        (args.action && command !== 'rounds') ||
+        args.items
+      )
+        return json(400, { error: 'Unsupported action' })
+      if (command === 'prep' && args.localExamples) {
+        const entry = store.list().find((j) => j.id === args.jobId)
+        const terms = new Set(
+          (entry?.r + ' ' + entry?.stack + ' ' + entry?.n)
+            .toLowerCase()
+            .match(/[\p{L}\p{N}+#]{3,}/gu),
+        )
+        args.evidence = (store.readSection('evidence').data.items || [])
+          .filter((e) => e.approved)
+          .map((e) => ({
+            id: e.id,
+            score: [...terms].filter((w) =>
+              [e.role, e.claim, e.technologies]
+                .join(' ')
+                .toLowerCase()
+                .includes(w),
+            ).length,
+          }))
+          .filter((e) => e.score)
+          .sort((a, b) => b.score - a.score)
+          .slice(0, 3)
+          .map((e) => e.id)
+      }
+      return json(200, notebook(store, command, args))
+    }
     if (req.url === '/api/match') return json(200, await matchRoles(input))
     if (req.url === '/api/profile') return json(200, store.profile.save(input))
     if ((req.url === '/api/import') !== Array.isArray(input))
